@@ -403,3 +403,8 @@ export NERO_SOA_TURN_ENTRY_HARD=1,0.1   # behavior_path_planner static_obstacle_
 # (each independent; unset = the car exactly). Both act only inside NERO_SOA_HOLD_IN_LANE's hold (on the car since October).
 export NERO_SOA_HOLD_REACH=1      # behavior_path_planner static_obstacle_avoidance: the in-lane hold's stop is judged on the path it is placed on (the output path) and placed only where it is reachable at <= 1 m/s2 with 1 m to spare (the bar the hold already promised, now on the right path); else no stop (stock). Was: the guard read the candidate path, the stop landed 0.2-0.4 m ahead of the robot (-2.9 .. -4.0 m/s2)
 export NERO_SOA_HOLD_CROSSING=1   # behavior_path_planner static_obstacle_avoidance: no in-lane hold when the safety check is unsafe only for objects ahead crossing the robot's path (35-145 deg to it) with the conflict inside the lane (holding in the lane cannot remove it; stop lines / intersection / crosswalk / obstacle_stop handle it)
+# anchorfrag_1127 (ANCHORFRAG-1126): behavior_path_planner static_obstacle_avoidance, NERO_SOA_REPLAN_ANCHOR's re-plan against isValidShiftLine's
+# drivable-bound check, only while NERO_SOA_FRAG holds the robot: once the bound has refused the anchor's joined plan for 0.5 s, the lowest cut of it
+# that keeps every passed target's hard margin is registered (that line's level held to its last point inside the drivable area, then the plan's
+# return). Unset = the base. Needs NERO_SOA_REPLAN_ANCHOR on (a no-op without it). Debug (sim): NERO_SOA_ANCHOR_BOUND=0.5,1.
+export NERO_SOA_ANCHOR_BOUND=0.5
