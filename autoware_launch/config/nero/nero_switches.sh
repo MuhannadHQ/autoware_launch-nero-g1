@@ -380,3 +380,10 @@ export NERO_SOA_FRAG_PLAN=1            # ownlane-2: a fragment-carried car plann
 # Planning sim: 23 Nov #19 stand -> pass on 3/3 seeds (field map e16), mk_s19_turn stand gone; out24 + load gate PASS. Rollback: delete the line (unset = as before).
 export NERO_SOA_TURN_EXIT_ROOM=8,0.95  # static_obstacle_avoidance: room at a turn's exit (8 m back, >= 95 % covered by map lanelets); delete = stock
 export NERO_SOA_PARKED_HOLD=0.2,0.2,1.0   # static_obstacle_avoidance: a standing vehicle that was an avoidance target within 1.0 s stays "parked" while its shiftable ratio > th_shiftable_ratio - 0.2 and its centre offset >= th_offset_from_centerline - 0.2 (boxchange; delete = stock)
+# parkrow_1126 (nerostation/parkrow, 2026-11-26): append to autoware_launch/config/nero/nero_switches.sh. Rollback: delete these lines
+# (unset = the car exactly; each line is independent).
+export NERO_SOA_CROSSWISE=60,3.0,0.5,12,0.5,12,1.5   # behavior_path_planner static_obstacle_avoidance: a vehicle standing crosswise (>= 60 deg) at the kerb of ego's lane, still >= 3 s (the next car of a row within 12 m: >= 0.5 s), is a target passed on the lane side; return held 12 m past it; passed at <= 1.5 m/s (7th field = DECISIONS PARKROW-PASS)
+export NERO_CRUISE_KERB_TOWARD=1                     # motion_velocity_planner obstacle_cruise NERO_CRUISE_KERB: a vehicle standing across the way (>= 45 deg to the path) starts only when its box is nearer the path than where it stood
+export NERO_LC_GIVEUP_DUE=1                          # behavior_path_planner lane_change NERO_LC_GIVEUP: only a change due before the end of ego's lanes is given up
+export NERO_LC_GIVEUP_GOAL_NEAR=100                  # lane_change NERO_LC_GIVEUP: the goal blocks a give-up only when its section starts within 100 m of route after the end of ego's lanes
+# NOT in this package (DECISIONS PARKROW-LC): NERO_LC_SIGHT_LEAN_FOLLOWER=1 (the code is in patch 0007; unset = the car)
