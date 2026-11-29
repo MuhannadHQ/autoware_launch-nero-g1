@@ -387,3 +387,7 @@ export NERO_CRUISE_KERB_TOWARD=1                     # motion_velocity_planner o
 export NERO_LC_GIVEUP_DUE=1                          # behavior_path_planner lane_change NERO_LC_GIVEUP: only a change due before the end of ego's lanes is given up
 export NERO_LC_GIVEUP_GOAL_NEAR=100                  # lane_change NERO_LC_GIVEUP: the goal blocks a give-up only when its section starts within 100 m of route after the end of ego's lanes
 # NOT in this package (DECISIONS PARKROW-LC): NERO_LC_SIGHT_LEAN_FOLLOWER=1 (the code is in patch 0007; unset = the car)
+# turnentry_1126 (nerostation/turnentry, 2026-11-26): append to autoware_launch/config/nero/nero_switches.sh. Rollback: delete these lines
+# (unset = the car exactly; each line is independent).
+export NERO_SOA_TURN_ENTRY_ROOM=1.6        # behavior_path_planner static_obstacle_avoidance: a right (left) turn lanelet's outer bound is moved out 1.6 m over its first 10 m (+4 m taper) when the approach lane has a neighbour lanelet on that side and that band is >= 95 % covered by other map lanelets (a car parked at the turn's inner corner, 26 Nov 16:04 3f8b)
+export NERO_SOA_FRAG_COMFORT=1.0,1.0       # behavior_path_planner static_obstacle_avoidance NERO_SOA_AMBIGUOUS_FRAGMENT: the stop for a carried vehicle re-rated while the robot moves is put no nearer than the -1.0 m/s2 / 1.0 m/s3 stopping distance when that still ends before the vehicle (else the firm -2.0 stop as today; 26 Nov 16:05:09 3abf)
