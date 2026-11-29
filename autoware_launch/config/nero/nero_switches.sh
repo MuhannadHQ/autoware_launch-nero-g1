@@ -379,3 +379,4 @@ export NERO_SOA_FRAG_PLAN=1            # ownlane-2: a fragment-carried car plann
 # --- lateavoid_1126 (static avoidance gets room at a turn's exit from the map's own lanelets; LATEAVOID-1123) ---
 # Planning sim: 23 Nov #19 stand -> pass on 3/3 seeds (field map e16), mk_s19_turn stand gone; out24 + load gate PASS. Rollback: delete the line (unset = as before).
 export NERO_SOA_TURN_EXIT_ROOM=8,0.95  # static_obstacle_avoidance: room at a turn's exit (8 m back, >= 95 % covered by map lanelets); delete = stock
+export NERO_SOA_PARKED_HOLD=0.2,0.2,1.0   # static_obstacle_avoidance: a standing vehicle that was an avoidance target within 1.0 s stays "parked" while its shiftable ratio > th_shiftable_ratio - 0.2 and its centre offset >= th_offset_from_centerline - 0.2 (boxchange; delete = stock)
