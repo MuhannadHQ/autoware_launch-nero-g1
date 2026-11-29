@@ -408,3 +408,8 @@ export NERO_SOA_HOLD_CROSSING=1   # behavior_path_planner static_obstacle_avoida
 # that keeps every passed target's hard margin is registered (that line's level held to its last point inside the drivable area, then the plan's
 # return). Unset = the base. Needs NERO_SOA_REPLAN_ANCHOR on (a no-op without it). Debug (sim): NERO_SOA_ANCHOR_BOUND=0.5,1.
 export NERO_SOA_ANCHOR_BOUND=0.5
+# anchorped_1127 (ANCHORPED-1127): behavior_path_planner static_obstacle_avoidance, NERO_SOA_REPLAN_ANCHOR's memory: when a pedestrian's lines
+# leave the memory (not a target for absent_s, still ahead), the lines filed under other targets that reach its level at its place on the path
+# (front constant distance before its near end .. rear constant distance after it) leave with them, not only the lines that touch its own.
+# Unset = the base. Needs NERO_SOA_REPLAN_ANCHOR on (a no-op without it). Debug (sim, log only): NERO_SOA_ANCHOR_MEMLOG=1|2.
+export NERO_SOA_ANCHOR_PED_PLACE=1
