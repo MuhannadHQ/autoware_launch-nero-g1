@@ -506,3 +506,8 @@ export NERO_EB_ROUTE_START_FIX=25,22
 export NERO_SP_FIRST_COST=1
 # EBAIM-1128: path_smoother's route-start fix (joinrest's NERO_EB_ROUTE_START_FIX) only on a turn against start_planner's shift.
 export NERO_EB_ROUTE_START_AIM=1
+# ixinterp_1128 (2026-11-28, QUEUE IXINTERP): behavior_velocity_planner intersection module, port of autoware_universe #10626 + #10682.
+# NERO_IX_FIX_10626=1: the collision test also checks every 0.1 s footprint between the 0.5 s prediction samples of the passage
+# interval, so a crosser that jumps ego's 0.82 m strip between two samples (a car above ~38 km/h) is a collision on that cycle.
+# Only adds collision cycles (the car's interval and strip unchanged). Unset = the car. Rollback: delete the line.
+export NERO_IX_FIX_10626=1
