@@ -14,7 +14,7 @@ launch:
       default: "true"
   - arg:
       name: launch_dynamic_obstacle_avoidance
-      default: "false"
+      default: "true"  # [nero 2026-11-27 kerbcruise, KERBCRUISE-1123] lean right inside the own lane for a slow oncoming vehicle (params in its file)
   - arg:
       name: launch_sampling_planner_module
       default: "false" # Warning, experimental module, use only in simulations

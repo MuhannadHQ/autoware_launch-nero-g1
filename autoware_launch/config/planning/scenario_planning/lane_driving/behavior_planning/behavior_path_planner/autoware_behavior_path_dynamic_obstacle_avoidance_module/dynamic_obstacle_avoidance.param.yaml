@@ -3,7 +3,7 @@
     dynamic_avoidance:
       common:
         enable_debug_info: false
-        use_hatched_road_markings: true
+        use_hatched_road_markings: false  # [nero kerbcruise] (was true) the module stays RUNNING once it had a target (it idles only with NO objects) and ORs this into the drivable area: false = the previous modules decide
 
       # avoidance is performed for the object type with true
       target_object:
@@ -12,12 +12,12 @@
         bus: true
         trailer: true
         unknown: false
-        bicycle: true
+        bicycle: false  # [nero kerbcruise] vehicles only (was true)
         motorcycle: true
-        pedestrian: true
+        pedestrian: false  # [nero kerbcruise] vehicles only (was true)
 
-        max_obstacle_vel: 100.0 # [m/s]
-        min_obstacle_vel: 0.0 # [m/s]
+        max_obstacle_vel: 4.0 # [m/s] [nero kerbcruise] slow vehicles only (was 100.0)
+        min_obstacle_vel: 0.5 # [m/s] [nero kerbcruise] moving only: standing ones are static_obstacle_avoidance's (was 0.0)
 
         successive_num_to_entry_dynamic_avoidance_condition: 5
         successive_num_to_exit_dynamic_avoidance_condition: 1
@@ -36,8 +36,8 @@
           min_object_vel: 0.5 # [m/s]
 
         crossing_object:
-          min_overtaking_object_vel: 1.0
-          max_overtaking_object_angle: 1.05
+          min_overtaking_object_vel: 0.0   # [nero kerbcruise] with the angle 0.0: EVERY same-direction moving vehicle counts as "crossing" and is ignored = oncoming vehicles only (was 1.0)
+          max_overtaking_object_angle: 0.0 # [nero kerbcruise] (was 1.05)
           min_oncoming_object_vel: 1.0
           max_oncoming_object_angle: 0.523
           max_pedestrian_crossing_vel: 0.8
@@ -56,12 +56,12 @@
         object_path_base:
           min_longitudinal_polygon_margin: 3.0 # [m]
 
-        lat_offset_from_obstacle: 0.3 # [m]
+        lat_offset_from_obstacle: 1.3 # [m] [nero kerbcruise] body gap wanted; the lean is capped by max_lat_offset_to_avoid (was 0.3)
         margin_distance_around_pedestrian: 0.8 # [m]
         predicted_path:
           end_time_to_consider: 1.0 # [s]
           threshold_confidence: 0.0 # [] not probability
-        max_lat_offset_to_avoid: 0.5 # [m]
+        max_lat_offset_to_avoid: 0.35 # [m] [nero kerbcruise] the lean's cap; MUST stay < vehicle_width / 2 (0.41 on nero-g0-002): calcEgoPathReservePoly buffers the path by (half width - this) and a negative distance can give an empty polygon -> output_poly[0] segfault (1127-153331) (was 0.5)
         max_time_for_object_lat_shift: 0.0 # [s]
         lpf_gain_for_lat_avoid_to_offset: 0.9 # [-]
 

@@ -413,3 +413,10 @@ export NERO_SOA_ANCHOR_BOUND=0.5
 # (front constant distance before its near end .. rear constant distance after it) leave with them, not only the lines that touch its own.
 # Unset = the base. Needs NERO_SOA_REPLAN_ANCHOR on (a no-op without it). Debug (sim, log only): NERO_SOA_ANCHOR_MEMLOG=1|2.
 export NERO_SOA_ANCHOR_PED_PLACE=1
+# kerbcruise_1127 (2026-11-27, KERBCRUISE-1123): switch lines added on top of the READY set (anchorped_1127's nero_switches_anchorped.sh).
+# motion_velocity_planner obstacle_cruise: a vehicle that left its kerb anchor and keeps an oncoming lane (axis + 1 s motion within 30 deg of a
+# non-route road lanelet running against the robot's path, >= 0.5 m/s along it) is no kerb start (23 Nov 15:40:26.02 #7, CAR 3ed4). Unset = the car.
+export NERO_CRUISE_KERB_ONCOMING=30,0.5
+# behavior_path_planner dynamic_obstacle_avoidance (launched by kerbcruise's autoware_launch params): the lean as a path shift (no drivable-area cut), one lean at a time (none where another module
+# already shifts the path), the lean keeps 0.3 m to the own lane's other bound; logs [NERO_DOA]. Unset = the module registers nothing (inert).
+export NERO_DOA_PATH_LEAN=0.3,0.05,2.0
