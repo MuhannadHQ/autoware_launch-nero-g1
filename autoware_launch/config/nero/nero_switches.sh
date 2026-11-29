@@ -478,7 +478,26 @@ export NERO_SP_SOFT_ZONE=0.5,2.0
 #   _override true, upstream #6512).
 export NERO_SP_DEPARTURE_OVERRIDE=1
 # - the pull-out path starts AT the robot with its own heading and joins along a smooth quintic (12..4 m per m of offset).
-export NERO_SP_HEADING_JOIN=1
+# - joinrest_1128 JOINSMOOTH-1128: the heading join's longest candidate 18 m per m of offset (joinoff_1128: 12): S14 heading peak 10.3 -> 7.3 deg.
+export NERO_SP_HEADING_JOIN=18,4,0.18,30,2
 # - a route start off every route lanelet (kerb start beyond the lane edge, a stand off the road): a planned forward join from the robot
 #   (<= 6 m from the lanelet, 1.5 m/s until inside) or a clean stand with the reason, instead of the goal-around path + MRM.
 export NERO_BPP_OFFROUTE_START=1
+# joinrest_1128 (behavior_path_planner start_planner; needs joinoff_1128 installed first). Each line independent; delete a line = joinoff_1128
+# for that part.
+# - RRSHIFT-1128: a hand-back (route re-set) standing beside standing objects that the join to the lane centre would approach (a parked row
+#   static avoidance had the robot go around): hold the robot's offset past them, then join; the soft zone plans the heading join only
+#   (no geometric arcs, no backward start). <clear_m>,<max_hold_m>,<out_m>
+export NERO_SP_HOLD_BESIDE=1.5,60,0.5
+# - JOINTRIM-1128: a soft-zone start whose body crosses its lane's bound is start_planner's, with the drivable area made around the join
+#   (path_optimizer kept pulling the trajectory into the lane, away from the robot).
+export NERO_SP_OVERBOUND=1
+# - JOINCROP-1128: the heading join starts at the robot's own point; a join that the lane crop cut back to it is valid (a kerb start
+#   aimed > 15 deg at the lane had no forward join).
+export NERO_SP_JOIN_FROM_ROBOT=1
+# - JOINSMOOTH-1128 (REOFF): a start aimed >= 20 deg at the lane first tries one arc from the robot's pose to the centre line (no crossing),
+#   instead of the quintic whose map-frame curvature peaks where the lane's own turn adds (REOFF 33 deg: planned 0.24 -> 0.17 1/m).
+export NERO_SP_STEEP_ARC=1
+# - JOINSMOOTH-1128 (REOFF, path_smoother): after a new route, while start_planner shifts and its join turns >= 22 deg within its first
+#   3 m (the steep-start arc), the elastic band keeps the first 25 m on the join (its smoothing re-aimed the arc's start by 6 deg).
+export NERO_EB_ROUTE_START_FIX=25,22
