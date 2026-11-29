@@ -501,3 +501,8 @@ export NERO_SP_STEEP_ARC=1
 # - JOINSMOOTH-1128 (REOFF, path_smoother): after a new route, while start_planner shifts and its join turns >= 22 deg within its first
 #   3 m (the steep-start arc), the elastic band keeps the first 25 m on the join (its smoothing re-aimed the arc's start by 6 deg).
 export NERO_EB_ROUTE_START_FIX=25,22
+# routestart_1128 (2026-11-28), after joinrest_1128's lines. Delete a line = joinrest_1128 for that part.
+# SPFIRSTCOST-1128: start_planner's heading-join search with early rejection + reuse (same choice, cheaper).
+export NERO_SP_FIRST_COST=1
+# EBAIM-1128: path_smoother's route-start fix (joinrest's NERO_EB_ROUTE_START_FIX) only on a turn against start_planner's shift.
+export NERO_EB_ROUTE_START_AIM=1
