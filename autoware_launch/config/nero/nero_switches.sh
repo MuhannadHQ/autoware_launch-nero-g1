@@ -423,3 +423,26 @@ export NERO_DOA_PATH_LEAN=0.3,0.05,2.0
 # lcwaitcost_1127 (behavior_path_planner lane_change): the candidate search while waiting at a lane end beside a stream, without
 # deep copies (exact: the same candidates, verdicts, chosen path and stop point). 0 / unset = the car; 2 = + check counters.
 export NERO_LC_WAIT_FAST=1
+# lcjitter_1128 (behavior_path_planner lane_change), on top of lcwaitcost_1127 (NERO_LC_WAIT_FAST=1):
+# - NERO_LC_RSS_FAST=1: port of upstream #13059 (the ego footprint per prediction and time shared across the objects of one safety
+#   check, a bounding-box broad phase before both polygon intersection tests): exact (the same polygons, verdicts and debug entries);
+#   2 = + check counters. 0 / unset = the base.
+export NERO_LC_RSS_FAST=1
+# - NERO_LC_FRENET_STAND=<pos m>,<yaw rad>: a SETTING of NERO_LC_FRENET_CACHE: while the robot stands, frenet candidates are reused
+#   while ego's pose (and the previous path, the transient lengths) stays within 2 cm / 2 mrad of their build and every other input is
+#   identical; never in the cycle after a safe verdict (the approving cycles build fresh; needs NERO_LC_MIN_SAFE_CYCLES >= 2).
+#   ,1 as a third field = check mode (decides on a fresh build, compares). Unset = the base (the exact key only).
+export NERO_LC_FRENET_STAND=0.02,0.002
+# - NERO_LC_FRENET_DIST_MEMO=1: the frenet generation's terminal distance / arc lengths shared by the prepare metrics with a bit-identical
+#   start pose within one search (exact; 2 = + check counters). 0 / unset = the base.
+export NERO_LC_FRENET_DIST_MEMO=1
+# - NERO_LC_LEAVE_SHARE=1: R79 and the gap-ahead share the "first predicted pose that leaves the current lanes" test per pose within
+#   one safety check (exact; 2 = + check counters). 0 / unset = the base.
+export NERO_LC_LEAVE_SHARE=1
+# - NERO_LC_TAIL_LAZY=1 (Fable): path-shifter candidates built without the 300 m target-lane tail past the lane-changing end; the tail (the same
+#   points for every candidate on one centerline) is computed once and appended to the candidates that leave the search (exact; 2 = check:
+#   the base candidate decides, both compared). Needs NERO_LC_WAIT_FAST >= 1 and NERO_LC_FIX_13566=1. 0 / unset = the base.
+# NOT ON in lcjitter_1128: exact (check mode 0 mismatches) and the lane change's path-shifter search cheaper (dense 4 hogs PS p95 51.7 -> 39.4 ms),
+# but the load gate f24_road (371 objects, 4 hogs) regressed avoidance_by_lane_change p95 9.1 -> 23.2 ms (1128-025513 vs 030034 with it off):
+# QUEUE row LCTAILABL-1128. Leave unset until that row is done.
+# export NERO_LC_TAIL_LAZY=1
