@@ -420,3 +420,6 @@ export NERO_CRUISE_KERB_ONCOMING=30,0.5
 # behavior_path_planner dynamic_obstacle_avoidance (launched by kerbcruise's autoware_launch params): the lean as a path shift (no drivable-area cut), one lean at a time (none where another module
 # already shifts the path), the lean keeps 0.3 m to the own lane's other bound; logs [NERO_DOA]. Unset = the module registers nothing (inert).
 export NERO_DOA_PATH_LEAN=0.3,0.05,2.0
+# lcwaitcost_1127 (behavior_path_planner lane_change): the candidate search while waiting at a lane end beside a stream, without
+# deep copies (exact: the same candidates, verdicts, chosen path and stop point). 0 / unset = the car; 2 = + check counters.
+export NERO_LC_WAIT_FAST=1
