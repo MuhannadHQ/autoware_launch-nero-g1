@@ -446,3 +446,26 @@ export NERO_LC_LEAVE_SHARE=1
 # but the load gate f24_road (371 objects, 4 hogs) regressed avoidance_by_lane_change p95 9.1 -> 23.2 ms (1128-025513 vs 030034 with it off):
 # QUEUE row LCTAILABL-1128. Leave unset until that row is done.
 # export NERO_LC_TAIL_LAZY=1
+# lcwaitcost3_1128 (behavior_path_planner lane_change), on top of lcjitter_1128 (NERO_LC_WAIT_FAST=1 and the lcjitter lines):
+# every line exact (check mode 2 = the base value decides, the fast one compared bit for bit, counters at exit). 0 / unset = the base.
+#
+# - NERO_LC_TAIL_LAZY=1 (lcjitter_1128, Fable; in lcjitter's code, switched ON here): path-shifter candidates built without the 300 m
+#   target-lane tail past the lane-changing end; the tail (the same points for every candidate on one centerline) appended to the
+#   candidates that leave the search. lcjitter left it off for an avoidance_by_lane_change load-gate regression that lcwaitcost3 traced
+#   to an avoidance_by_lane_change knife edge on f24_road (1 run in 13, with or without this switch; no lane change search runs there):
+#   QUEUE LCTAILABL-1128 / ABLHOT-F24.
+export NERO_LC_TAIL_LAZY=1
+# - NERO_LC_ARC_NOCOPY=1: the frenet generation's calc_limit distance per trajectory group without motion_utils' whole-path copies
+#   (calcLongitudinalOffsetToSegment copies the container to read two points); the end's segment / offset once per search.
+export NERO_LC_ARC_NOCOPY=1
+# - NERO_LC_TL_POSE_MEMO=1: the target lanelet's front / back poses of the shared arc length to the target lanelet built once per search
+#   (was: per prepare metric, a centerline copy + two getLaneletAngle scans each).
+export NERO_LC_TL_POSE_MEMO=1
+# - NERO_LC_TAIL_BOUND=1 (needs NERO_LC_TAIL_LAZY=1): a lazy candidate's footprint-vs-bound test reads the centerline's per-knot flags
+#   for its last knots (they are the centerline's knots) instead of testing them again.
+export NERO_LC_TAIL_BOUND=1
+# - NERO_LC_COLL_FAST=1 (Fable, lcwaitcost3): the per-candidate safety check (is_colliding's RSS step loop, the collided-box-in-lanes
+#   tests, R79 / gap-ahead lane-leave tests, uuid strings) without building / testing what a separating-axis proof (>= 1 mm) already
+#   decides, with shared in-lanes answers and the early verdict; every debug entry field kept. Needs NERO_LC_RSS_FAST=1 for parts 1, 3, 4.
+#   2 = check (the base decides, polygons / verdicts / every debug field compared). An optional ",<mask>" selects parts (default 63).
+export NERO_LC_COLL_FAST=1
