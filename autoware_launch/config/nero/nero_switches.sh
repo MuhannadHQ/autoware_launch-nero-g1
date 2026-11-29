@@ -469,3 +469,16 @@ export NERO_LC_TAIL_BOUND=1
 #   decides, with shared in-lanes answers and the early verdict; every debug entry field kept. Needs NERO_LC_RSS_FAST=1 for parts 1, 3, 4.
 #   2 = check (the base decides, polygons / verdicts / every debug field compared). An optional ",<mask>" selects parts (default 63).
 export NERO_LC_COLL_FAST=1
+# joinoff_1128 (behavior_path_planner start_planner + planner_manager): join the lane from a stand off its centre line with a planned
+# path, not a controller swing. Each line independent; delete a line = the base for that part. No autoware_launch parameter changes.
+# - start_planner from 0.5 m off the lane centre (replaces th_distance_to_middle_of_the_road 2.0); below 2.0 m it owns the start only
+#   with a forward pull-out path, else it hands back to the base lane following / static avoidance for that route.
+export NERO_SP_SOFT_ZONE=0.5,2.0
+# - the shift pull-out's lane-departure check is skipped for a start already over the lane edge (= allow_check_shift_path_lane_departure
+#   _override true, upstream #6512).
+export NERO_SP_DEPARTURE_OVERRIDE=1
+# - the pull-out path starts AT the robot with its own heading and joins along a smooth quintic (12..4 m per m of offset).
+export NERO_SP_HEADING_JOIN=1
+# - a route start off every route lanelet (kerb start beyond the lane edge, a stand off the road): a planned forward join from the robot
+#   (<= 6 m from the lanelet, 1.5 m/s until inside) or a clean stand with the reason, instead of the goal-around path + MRM.
+export NERO_BPP_OFFROUTE_START=1
