@@ -525,3 +525,15 @@ export NERO_KEEP_RIGHT_EARLY_FB=1  # mission_planner NERO_KEEP_RIGHT_EARLY: ever
 export NERO_KEEP_RIGHT_EARLY_WP=1  # mission_planner NERO_KEEP_RIGHT_EARLY: no right change moved back before the lane-change give-up's waypoint lane
 # NOT on (built, Ahmed decides; /work/ahmed/lcturn/FABLE_C1.md): NERO_LC_SLOW_CHANGE=2.2 (lane_change: slow <= 1.0 m/s2 for a change only standing vehicles hold,
 # give-up held while it fits and the re-route is expensive). PARKROW-LC option (c) = NERO_LC_SIGHT 8th field (release after N s standing): Ahmed's decision.
+# --- lclate_1130 (mission_planner + behavior_path_planner lane_change; QUEUE KRUTURN-1129 / LCLATE-1129 / LCSOAQ-1130 / LCWAITUT-1122; on top of lcturn_1129) ---
+# Ahmed 29 Nov drive C: #3-#5 19:29 (keep right put the robot in the right lane before U-turn 1114913: two changes in 52 m, three stands,
+# takeover) and #8 "too late" 19:38 (the change toward the last U-turn asked only 130 m before the lane end in a busy lane). Planning sim on
+# the car + lcturn_1129, e40: keep right no longer lands the robot outside the lane the U-turn needs (one change, no stand).
+# Rollback: delete the export line (unset = the car + lcturn_1129 exactly as before).
+export NERO_KEEP_RIGHT_LANDING=1      # mission_planner keep right: no outer parallel junction piece when a lane the route needs further in (U-turn / left turn) comes within its commit zone after the landing
+# NOT on (built in the same code; /work/ahmed/lclate/DELIVERY.md; each fails the planner cost gate on S5 as written, see there):
+#   export NERO_LC_COMMIT_ZONE=80,50,150  # #8 "too late": lane_change commit zone + 150 m while a moving car is centred in the target lane (4 of 5 sim runs in
+#                                         # the middle lane before the U-turn queue; car + lcturn 0) - lane_change_left p95 +11.9 ms while the early change waits
+#   export NERO_LC_BUSY_CLEAR=60,6        # with it: no approval / lamp / lean over a static-avoidance shift within 60 m; 6 s yield window in that early part
+#   export NERO_LC_GIVEUP_DEADEND=1       # lane_change NERO_LC_GIVEUP: no give-up into a map dead end (19:37:53: 3 s without a lamp) - keeps the change searching
+#                                         # at the dead end (same per-cycle cost; whole-run p95 +4.8 ms vs the sim's idle after the refused give-up)
