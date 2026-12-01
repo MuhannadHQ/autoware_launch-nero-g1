@@ -581,3 +581,18 @@ export NERO_IX_NO_REONSET=2.0,0.5   # intersection module (port of upstream #112
 # that cannot be made smoothly at the line to the robot's smooth stopping point when that is still >= pad short of the conflict
 # (ix1 left_fast: no hard row, same stand place) - it softens / moves a stop for a REAL crosser, so it stays off by the rule
 # "never a softer brake".
+
+# ---- lcfinish2_1201 (lcfinish-2, 2026-12-01; on top of ixbehind_1130 / lcuturnl_1130; QUEUE LCLATE-1129, LCABORTSOA-1130) ----
+# 29 Nov 19:38:11 #8 "too late" (the last U-turn home 2123447, Izdihar e40): the change toward the U-turn was asked only at the commit
+# zone (130 m) in a busy middle lane, met the U-turn queue and was given up 65 m out; the robot stood beside the queue -> takeover. With
+# Ahmed's edit (2124014 deleted) the S5 road ends at the U-turn, so the changes must be made before the queue. Planning sim
+# (/work/ahmed/lcfinish-2/DELIVERY.md): S5 (the car's 10 Hz record of 19:36:30-19:38:31) reaches the middle lane before the queue in 8 of
+# 11 runs (READY base 2 of 5); free lanes keep the car's 130 m zone (22 Nov LCEARLY); the held-lean stress set unchanged (0 out-and-back).
+# Rollback: delete the export lines (unset = ixbehind_1130 / lcuturnl_1130 exactly).
+export NERO_LC_COMMIT_ZONE=80,50,150   # lane_change commit zone (replaces the line 80,50,0 above): + 150 m while the target lane is busy (a moving car centred in it), free lanes keep 80 m + 50 m per change
+export NERO_LC_BUSY_CLEAR=60,6         # lane_change: in the busy extension's early part (lane end beyond the base zone) no change over an earlier module's shift (static avoidance passing a parked car) and a 6 s closing window behind
+export NERO_LC_BUSY_HOLD=10            # lane_change: the busy extension stays on until the target lane has been free for 10 s (no cancel of the waiting change in the first gap)
+export NERO_LC_BUSY_SEARCH=1,1,4,1     # lane_change cost cut in the busy extension's early part only: one prepare duration per cycle after an unsafe search, one tail per segment, a search every 4th cycle while unsafe, 1 of 4 under a count-restarting hold (all hold UNSAFE only)
+export NERO_LC_LEAN_CARRY=1.0          # lane_change: a waiting change's held lean (lcturn_1129's NERO_LC_WAIT_STEADY=2) survives planner_manager re-creating the change when another module is approved (sim: the lean dropped 0.72 m in one cycle -> -2.6 m/s2)
+# NOT on (built in this code, DELIVERY.md): NERO_LC_LEAD_FOLLOW (lcuturnl) + NERO_LC_LEAD_BRAKE=1.0 (a braking target-lane leader predicted
+# to stand): a4k's approve-then-abort gone, r_a4k keeps one (0.78 m) -> off; NERO_LC_GIVEUP_DEADEND (G4, lclate): see DELIVERY section 5.
