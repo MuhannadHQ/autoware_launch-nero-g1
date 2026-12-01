@@ -551,3 +551,17 @@ export NERO_MISSION_UTURN_INNER=1      # mission_planner: a U-turn the map lets 
 #   export NERO_LC_BUSY_HOLD=10           # lane_change: a gap in the busy lane no longer withdraws the early request
 #   export NERO_LC_BUSY_SEARCH=1,1,2,1    # lane_change: the early wait's search cost (rotate / one tail per segment / every 2nd / skip under holds)
 #   NERO_BPP_ABORT_KEEP_SOA=15 (branch lclate2/fb, not in this code; QUEUE LCABORTSOA-1130), NERO_LC_GIVEUP_DEADEND=1 (stays off).
+# --- lcuturnl_1130 (behavior_path_planner lane_change + planner_manager + static avoidance; QUEUE LCUTURNL-1130 / LCABORTSOA-1130 /
+# LCLATE-1129; on top of lclate2_1130) ---
+# 29 Nov #8 "too late" / "it wanted to start switching lanes to the uturn", the last U-turn home (2123447), now from the LEFT lane (Ahmed
+# 30 Nov; he deletes lanelet 2124014 on the car's map himself): the second change (middle -> left) has to join the U-turn queue. Planning
+# sim (/work/ahmed/lcuturnl/DELIVERY.md; e40 without 2124014, and e40 + NERO_MISSION_UTURN_INNER): beside a crawling U-turn stream whose
+# drivers stop for the waiting robot (scene qw) the READY base stands at the lane end for good; with these lines it joins in front of the
+# driver who stopped. Rollback: delete the export lines (unset = lclate2_1130 exactly; NERO_LC_QUEUE back to lcqueue_1116's line above).
+export NERO_LC_QUEUE=3.0,2.0,1.0,3.0,0.3,1.0,3.2,40   # lane_change (lcqueue_1116's rule, replaces its line above): queues up to 3.0 m/s (the field's U-turn queue crawls 2.1-2.8 m/s); an approved join stays under the rule while the car ahead is within 40 m (new 8th field)
+export NERO_BPP_ABORT_KEEP_SOA=15 # planner_manager + lane_change + static avoidance (Fable): an aborting / failing lane change does not take static avoidance's shift with it (LCABORTSOA-1130)
+# NOT on (built in this code, DELIVERY.md):
+#   export NERO_LC_LEAD_FOLLOW=11.5   # lane_change: plan a change behind the slowest target-lane car in reach - earlier joins (2 m/s queue: first change at
+#                                     # 75 m instead of 43 m) but one approve-then-abort out-and-back (0.85 m) behind a car braking to join a standing queue (a4k)
+#   the busy-lane early change (NERO_LC_COMMIT_ZONE=80,50,150 NERO_LC_BUSY_CLEAR=60,6 NERO_LC_BUSY_HOLD=10 NERO_LC_BUSY_SEARCH=1,1,2,1): 8.9 Hz,
+#   0 MRM at 4 hogs on S5 with this package, its no-load gate / copy-map load / must-keeps with it ON not run yet; NERO_LC_GIVEUP_DEADEND=1.
