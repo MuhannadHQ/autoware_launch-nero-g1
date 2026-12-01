@@ -616,3 +616,16 @@ export NERO_MVRO_PASS_AHEAD=0.5             # mv_run_out: no slow-down for a veh
 # ~5 m detour, interpolatePath's spline looped and the trajectory folded. Only a misplaced insertion (> 0.5 m from its segment) is moved; every
 # ordinary one is unchanged. Rollback: delete the line (unset = as shipped).
 export NERO_IX_INSERT_PLACE=1               # intersection: a misplaced stop / judge-line insertion goes onto its own nearest same-direction segment
+# --- mvropp_1201 (motion_velocity_planner mv_run_out + behavior_velocity_planner intersection; QUEUE MVROOPP-1201, IXPOLYIDX-1130) ---
+# 29 Nov drive C #1 19:26 "stop" (unsigned 4-way of e40, the robot turns right): mv_run_out stopped or slowed the robot for the ONCOMING car
+# 5d0c, ~50 m out and braking in its own lane, because one of its predicted paths turned LEFT into the robot's exit; the slowed robot then met
+# crosser 6310 for real: 12-13 s stands (planning sim on the READY base: 6 of 10 draws). Ahmed's PREDLEFT-READY (c): "if he didnt turn then
+# dont stop also be dynamic if he starts going in our lane then start braking". The intersection module already judges that car so
+# (NERO_IX_PRIORITY_UNSIGNED); this ports the same rule and evidence into mv_run_out. Needs NERO_IX_PRIORITY_UNSIGNED=1 + the car's
+# NERO_IX_PRIORITY_EVIDENCE / SWING / TURN / TURN_EARLY / CAN_STOP lines (it reads their thresholds; without them it stays off and says so).
+# Rollback: delete the line (unset = as shipped).
+export NERO_MVRO_PRIORITY_UNSIGNED=1        # mv_run_out: at an unsigned junction, an oncoming car's predicted LEFT turn into the robot's right-turn exit is no collision until the car shows its turn (its own positions / heading, at its turn's start too fast to stop, pulling away, inside its turn); from that cycle it is a normal collision with today's stop timing (the stop's on-time buffer is already full)
+# NOT on (built in this code, DELIVERY.md section 3): NERO_IX_POLY_IDX=1 (intersection: the ego-lane polygon starts at the robot's
+# footprint = upstream c13dd3a31 #10843; on the car's own build it alone removes 29 Nov #5's stop at the line). Deferred: on ixinterp's
+# ix_fxn c60_t7_p0 a stop without planning factor (motion_velocity_planner output, at the lane_change module's start) lasted 4-6 messages
+# (2-3 hard rows) in 3 of 3 runs with it ON vs 1-2 messages (0-1 hard row) in 4 of 4 with it OFF: not explained yet (QUEUE IXPOLYIDX-1130).
