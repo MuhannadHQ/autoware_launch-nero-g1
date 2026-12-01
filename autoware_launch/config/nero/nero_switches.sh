@@ -610,3 +610,9 @@ export NERO_MVRO_BRAKE_STOP=1.0,1.0         # mv_run_out: a vehicle braking >= 1
 # the car's and became a stop. Planning sim (ix1, car + ixbehind_1130 + xhead_1129 / READY base + xhead_1129): no stand, 6310 >= 14.8 m,
 # arrival as ixbehind alone; xhead's safety table unchanged (the rule acted in 0 of its cycles). Rollback: delete the line (unset = xhead_1129).
 export NERO_MVRO_PASS_AHEAD=0.5             # mv_run_out: no slow-down for a vehicle whose path the robot leaves >= 0.5 s before it enters (passing ahead; stops unchanged)
+# --- soarow_1201 (behavior_velocity_planner intersection module; QUEUE UTVALID-1130) ---
+# planning_validator EMERGENCY_STOP MRM inside U-turn 2123447 (sim 1201-051835 129.4 s; s5_long_lu flags 1130-183208 / 232501): the intersection
+# module inserted a stop / judge-line pose at the wrong index (findFirstNearestIndexWithSoftConstraints stops early on the bend), the path made a
+# ~5 m detour, interpolatePath's spline looped and the trajectory folded. Only a misplaced insertion (> 0.5 m from its segment) is moved; every
+# ordinary one is unchanged. Rollback: delete the line (unset = as shipped).
+export NERO_IX_INSERT_PLACE=1               # intersection: a misplaced stop / judge-line insertion goes onto its own nearest same-direction segment
