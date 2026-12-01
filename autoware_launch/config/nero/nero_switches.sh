@@ -531,9 +531,23 @@ export NERO_KEEP_RIGHT_EARLY_WP=1  # mission_planner NERO_KEEP_RIGHT_EARLY: no r
 # the car + lcturn_1129, e40: keep right no longer lands the robot outside the lane the U-turn needs (one change, no stand).
 # Rollback: delete the export line (unset = the car + lcturn_1129 exactly as before).
 export NERO_KEEP_RIGHT_LANDING=1      # mission_planner keep right: no outer parallel junction piece when a lane the route needs further in (U-turn / left turn) comes within its commit zone after the landing
-# NOT on (built in the same code; /work/ahmed/lclate/DELIVERY.md; each fails the planner cost gate on S5 as written, see there):
+# NOT on (built in the same code; /work/ahmed/lclate/DELIVERY.md; each fails the planner cost gate on S5 as written, see there;
+# the first two are turned on by lclate2_1130 below with its cost cut, the third stays off):
 #   export NERO_LC_COMMIT_ZONE=80,50,150  # #8 "too late": lane_change commit zone + 150 m while a moving car is centred in the target lane (4 of 5 sim runs in
 #                                         # the middle lane before the U-turn queue; car + lcturn 0) - lane_change_left p95 +11.9 ms while the early change waits
 #   export NERO_LC_BUSY_CLEAR=60,6        # with it: no approval / lamp / lean over a static-avoidance shift within 60 m; 6 s yield window in that early part
 #   export NERO_LC_GIVEUP_DEADEND=1       # lane_change NERO_LC_GIVEUP: no give-up into a map dead end (19:37:53: 3 s without a lamp) - keeps the change searching
 #                                         # at the dead end (same per-cycle cost; whole-run p95 +4.8 ms vs the sim's idle after the refused give-up)
+# --- lclate2_1130 (mission_planner + behavior_path_planner lane_change; QUEUE LCLATE-1129 / LCUTURNL-1130; on top of lclate_1130) ---
+# Ahmed 30 Nov ~12:1x "it should do the uturn form the left lane not use the middle lanelt to do that": map e40 lets U-turn 2123447 (the
+# last one home) be entered from the middle lane's piece 2124014; the route took it (one change fewer). Planning sim (DELIVERY.md
+# /work/ahmed/lclate-2): the route now enters it from the left lane's 2124012 (two left changes); the only U-turn on e40 / e23 it changes;
+# S5 at 4 hogs 9.1 Hz, 0 MRM. Rollback: delete the export line (unset = lclate_1130 exactly: the U-turn from the middle lane).
+export NERO_MISSION_UTURN_INNER=1      # mission_planner: a U-turn the map lets be entered from several lanes is taken from the leftmost lane
+# NOT on (built in the same code, /work/ahmed/lclate-2/DELIVERY.md): the busy-lane early change with its cost cut - passes the no-load cost
+# gate without the U-turn rule (lane_change_left p95 +0.8 ms) and reaches the middle lane at ~130 m in 6 of 6 S5 runs, but with two
+# changes due it drops the planner to 6.7 Hz with 3 MRMs at the car's load (S5, 4 hogs):
+#   export NERO_LC_COMMIT_ZONE=80,50,150 NERO_LC_BUSY_CLEAR=60,6   # (lclate_1130's lines above)
+#   export NERO_LC_BUSY_HOLD=10           # lane_change: a gap in the busy lane no longer withdraws the early request
+#   export NERO_LC_BUSY_SEARCH=1,1,2,1    # lane_change: the early wait's search cost (rotate / one tail per segment / every 2nd / skip under holds)
+#   NERO_BPP_ABORT_KEEP_SOA=15 (branch lclate2/fb, not in this code; QUEUE LCABORTSOA-1130), NERO_LC_GIVEUP_DEADEND=1 (stays off).
