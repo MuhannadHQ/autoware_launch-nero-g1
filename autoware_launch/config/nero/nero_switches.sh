@@ -565,3 +565,19 @@ export NERO_BPP_ABORT_KEEP_SOA=15 # planner_manager + lane_change + static avoid
 #                                     # 75 m instead of 43 m) but one approve-then-abort out-and-back (0.85 m) behind a car braking to join a standing queue (a4k)
 #   the busy-lane early change (NERO_LC_COMMIT_ZONE=80,50,150 NERO_LC_BUSY_CLEAR=60,6 NERO_LC_BUSY_HOLD=10 NERO_LC_BUSY_SEARCH=1,1,2,1): 8.9 Hz,
 #   0 MRM at 4 hogs on S5 with this package, its no-load gate / copy-map load / must-keeps with it ON not run yet; NERO_LC_GIVEUP_DEADEND=1.
+# --- ixbehind_1130 (behavior_velocity_planner intersection module; QUEUE IXBEHIND-1129 / IXOPPLEFT-1129; on top of lcuturnl_1130, or
+# alone on the car: the module is the car's d041424d2 in both) ---
+# 29 Nov 17:34:34 #5 (drive B's only field hard brake, -3.76 m/s2): at the side road's right-turn merge into the robot's exit (2118563 ->
+# 2118558) the module started a CollisionStop with the robot 1.25 m before its line at 12.4 km/h (it could no longer stop before the
+# lane), for a merging car 15 m behind it; the stop moved to the robot's own position and it braked hard inside the junction.
+# 29 Nov 19:25:49 #1 "stop": at an unsigned 4-way the robot's right turn stopped for an ONCOMING car's predicted left turn into its exit
+# (51 m away; it turned right) and the hold let a second car arrive: 9 s stand, takeover. Planning sim (/work/ahmed/ixbehind/DELIVERY.md):
+# scenes ix5 / ix1 from the captures reproduce both on the car; with these lines ix5 passes without a stand or hard row, ix1 without a
+# stop; every real crosser / merger still stops the robot (must-keeps). Rollback: delete the export lines (unset = the car exactly).
+export NERO_IX_PRIORITY_UNSIGNED=1   # intersection module, priority rule: at a junction without any stop line / stop sign (e40 has none) the oncoming LEFT turn into the robot's right-turn exit yields to the robot (the signed case's class); the car is judged from its own positions every cycle (no left turn anticipated; checked as upstream once it turns, pulls away toward the junction, creeps or drives wrong-way). Needs NERO_IX_PRIORITY_FROM_SIGNS=1 and NERO_IX_PRIORITY_EVIDENCE right_turn=1 (both on the car)
+export NERO_IX_MERGE_ORDER=1.0,2.0,6.0   # intersection module, collision check (straight lanelets): a car whose path joins the robot's lane BEHIND the robot (the robot's rear passes every place of its path at least 1.0 s + the closing speed / (2 x 2.0 m/s2) before it, at most 6.0 s) is no conflict; a merger that would reach the join with / before the robot keeps its stop
+export NERO_IX_NO_REONSET=2.0,0.5   # intersection module (port of upstream #11247 / #11445 "give up stop to avoid overrun"): a collision stop is not STARTED while the robot moves >= 2.0 m/s and can no longer stop (the pass-judge braking distance, + 0.5 m) before the lane / place of every unsafe car's collision; re-judged every cycle, nothing latched; stops already under way, slower robots, sight blobs, no-exit / wrong-way cars, traffic lights: the car as before
+# NOT on (built in this code, DELIVERY.md): a 3rd field <pad> of NERO_IX_NO_REONSET (e.g. 2.0,0.5,0.5) moves a kept collision stop
+# that cannot be made smoothly at the line to the robot's smooth stopping point when that is still >= pad short of the conflict
+# (ix1 left_fast: no hard row, same stand place) - it softens / moves a stop for a REAL crosser, so it stays off by the rule
+# "never a softer brake".
