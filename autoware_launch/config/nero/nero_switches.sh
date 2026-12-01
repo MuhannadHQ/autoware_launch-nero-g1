@@ -596,3 +596,11 @@ export NERO_LC_BUSY_SEARCH=1,1,4,1     # lane_change cost cut in the busy extens
 export NERO_LC_LEAN_CARRY=1.0          # lane_change: a waiting change's held lean (lcturn_1129's NERO_LC_WAIT_STEADY=2) survives planner_manager re-creating the change when another module is approved (sim: the lean dropped 0.72 m in one cycle -> -2.6 m/s2)
 # NOT on (built in this code, DELIVERY.md): NERO_LC_LEAD_FOLLOW (lcuturnl) + NERO_LC_LEAD_BRAKE=1.0 (a braking target-lane leader predicted
 # to stand): a4k's approve-then-abort gone, r_a4k keeps one (0.78 m) -> off; NERO_LC_GIVEUP_DEADEND (G4, lclate): see DELIVERY section 5.
+# --- xhead_1129 (motion_velocity_planner mv_run_out = upstream's motion_velocity run_out (44d8ba9d8) for VEHICLES crossing / pulling out toward the path; XHEAD-1128) ---
+# Planning sim iz_e23nsl, XRUN junction (23 Nov #10) family: collision course CONTACT + AEB -> comfort slow-down + stop, gap 2.7 m, no AEB; PET ~1 s hard stop
+# -> slow-down, no stop. Persons / bicycles stay with behavior_velocity run_out. Rollback: delete the 5 lines (unset = not launched = as before).
+export NERO_MV_RUN_OUT=true                 # tier4_planning_launch: launch motion_velocity_planner's mv_run_out module (param file mv_run_out.param.yaml)
+export NERO_MVRO_MOTION_CHECK=0.3,0.5       # mv_run_out: a vehicle is a target only once its own position moved >= 0.5 x its reported speed over 0.3 s (ghost guard); also the window of the braking measure
+export NERO_MVRO_STOP_MARGIN=0.5            # mv_run_out: a stop starts only when robot and vehicle would be within 0.5 s of each other; wider conflicts (< 2.0 s) only slow down
+export NERO_MVRO_SLOW_NOW=1.5               # mv_run_out: the slow-down eases off now at slowdown.deceleration_limit (1.0 m/s2) while the conflict lasts, never below 1.5 m/s
+export NERO_MVRO_BRAKE_STOP=1.0,1.0         # mv_run_out: a vehicle braking >= 1.0 m/s2 that stops (+1 m) before the robot's path is no conflict (a car braking to its mouth)
