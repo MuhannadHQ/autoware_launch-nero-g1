@@ -511,3 +511,17 @@ export NERO_EB_ROUTE_START_AIM=1
 # interval, so a crosser that jumps ego's 0.82 m strip between two samples (a car above ~38 km/h) is a collision on that cycle.
 # Only adds collision cycles (the car's interval and strip unchanged). Unset = the car. Rollback: delete the line.
 export NERO_IX_FIX_10626=1
+# --- lcturn_1129 (behavior_path_planner lane_change + mission_planner; QUEUE LCPRIO-1129 / LCLEAN-1129 / LCTURN-1129 / LCSTAND-1129 / KRLANES-1129 / PARKROW-LC) ---
+# Ahmed 29 Nov: "the issue was the swerving while wanting to change lanes it loiked scare and unstable"; "it should be perfect meaning like holding
+# the lean and only going when the car behind shows a yield". Planning sim on fixes-2026-11-29, e40: the lean out and back while a change waits ->
+# one lean to body 0.25 m inside the line, held, the crossing after a seen yield or a clear gap; the give-up re-route that stood in the fast lane (#11)
+# -> carries on in its lane; keep right between two U-turns 406 m apart (#16) -> stays in the left lane.
+# Rollback: delete these lines (each unset = the car exactly as before); step 1 only = NERO_LC_WAIT_STEADY=1 and no NERO_LC_YIELD_SEEN line.
+export NERO_LC_WAIT_STEADY=2       # lane_change: a wanted change leans once (<= 3 deg) to body 0.25 m inside the line and holds it until it crosses / gives up; centre (lamp only) while a car is 8 m behind .. 8 m ahead beside it, a car closes without a yield, or the lane behind is not seen
+export NERO_LC_YIELD_SEEN=3.0,0.5,1.0,5.0,1.0  # lane_change: no approval while a closing car behind in the target lane within its speed x 3 s + 5 m has not slowed >= 0.5 m/s2 or opened its gap over 1 s; a car speeding up >= 1 m/s2 is judged on its speed in 3 s
+export NERO_LC_SIGHT_BESIDE=1      # lane_change NERO_LC_SIGHT: trace only target lanelets beside / behind ego and lanes leading in within 60 m of way (not where the route folds back)
+export NERO_KEEP_RIGHT_GAP=500     # mission_planner: a left / U-turn landing and the next manoeuvre needing that inner lane within 500 m along one lane: keep the route's own lane
+export NERO_KEEP_RIGHT_EARLY_FB=1  # mission_planner NERO_KEEP_RIGHT_EARLY: every inner lane of a change chain moved early stays in the route (the change is tried early, never forced)
+export NERO_KEEP_RIGHT_EARLY_WP=1  # mission_planner NERO_KEEP_RIGHT_EARLY: no right change moved back before the lane-change give-up's waypoint lane
+# NOT on (built, Ahmed decides; /work/ahmed/lcturn/FABLE_C1.md): NERO_LC_SLOW_CHANGE=2.2 (lane_change: slow <= 1.0 m/s2 for a change only standing vehicles hold,
+# give-up held while it fits and the re-route is expensive). PARKROW-LC option (c) = NERO_LC_SIGHT 8th field (release after N s standing): Ahmed's decision.
