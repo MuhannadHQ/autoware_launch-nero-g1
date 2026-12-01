@@ -604,3 +604,9 @@ export NERO_MVRO_MOTION_CHECK=0.3,0.5       # mv_run_out: a vehicle is a target 
 export NERO_MVRO_STOP_MARGIN=0.5            # mv_run_out: a stop starts only when robot and vehicle would be within 0.5 s of each other; wider conflicts (< 2.0 s) only slow down
 export NERO_MVRO_SLOW_NOW=1.5               # mv_run_out: the slow-down eases off now at slowdown.deceleration_limit (1.0 m/s2) while the conflict lasts, never below 1.5 m/s
 export NERO_MVRO_BRAKE_STOP=1.0,1.0         # mv_run_out: a vehicle braking >= 1.0 m/s2 that stops (+1 m) before the robot's path is no conflict (a car braking to its mouth)
+# --- mvslow_1201 (motion_velocity_planner mv_run_out, on top of xhead_1129; QUEUE MVROSELF-1130) ---
+# 29 Nov drive C #1 19:26 "stop": with ixbehind_1130 + xhead_1129 together the robot stood 12 s at the unsigned 4-way junction for crosser 6310:
+# mv_run_out slowed the robot for a car it was passing 1.9 s AHEAD of (collision.time_margin 2.0), the slow-down moved the robot's interval into
+# the car's and became a stop. Planning sim (ix1, car + ixbehind_1130 + xhead_1129 / READY base + xhead_1129): no stand, 6310 >= 14.8 m,
+# arrival as ixbehind alone; xhead's safety table unchanged (the rule acted in 0 of its cycles). Rollback: delete the line (unset = xhead_1129).
+export NERO_MVRO_PASS_AHEAD=0.5             # mv_run_out: no slow-down for a vehicle whose path the robot leaves >= 0.5 s before it enters (passing ahead; stops unchanged)
