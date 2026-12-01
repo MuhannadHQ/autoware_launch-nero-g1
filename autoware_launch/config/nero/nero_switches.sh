@@ -629,3 +629,4 @@ export NERO_MVRO_PRIORITY_UNSIGNED=1        # mv_run_out: at an unsigned junctio
 # footprint = upstream c13dd3a31 #10843; on the car's own build it alone removes 29 Nov #5's stop at the line). Deferred: on ixinterp's
 # ix_fxn c60_t7_p0 a stop without planning factor (motion_velocity_planner output, at the lane_change module's start) lasted 4-6 messages
 # (2-3 hard rows) in 3 of 3 runs with it ON vs 1-2 messages (0-1 hard row) in 4 of 4 with it OFF: not explained yet (QUEUE IXPOLYIDX-1130).
+export NERO_CAMERA0_RECT_GPU=1   # cam0gpu_1130: camera0_rect converts + rectifies the front_wide UYVY frame on the GPU (one fused kernel), byte for byte the CPU output; 3.5 -> 0.1 % of total CPU; unset = CPU path (CPU job 2026-11-30)
