@@ -39,6 +39,19 @@ def launch_setup(context, *args, **kwargs):
         "return_mode": LaunchConfiguration("return_mode"),
         "cut_angle": float(LaunchConfiguration("cut_angle").perform(context)),
     }
+    # [nero 2026-12-02 lidar range] NERO_FAIRY_MAX_RANGE=<m>: the farthest top-lidar return the driver keeps (its
+    # max_range parameter, 60..150 m). The driver was copied from the side lidar's and cut at the Airy's 60 m; RoboSense's
+    # own Fairy decoder keeps 150 m. Unset / invalid: not passed, the driver keeps 60 m (as before).
+    fairy_max_range = os.environ.get("NERO_FAIRY_MAX_RANGE", "").strip()
+    if fairy_max_range:
+        try:
+            value = float(fairy_max_range)
+        except ValueError:
+            value = float("nan")
+        if 60.0 <= value <= 150.0:
+            driver_params["max_range"] = value
+        else:
+            print(f"[NERO_FAIRY_MAX_RANGE] '{fairy_max_range}' invalid (60..150 m): the driver keeps 60 m")
 
     fairy_node = ComposableNode(
         package="fairy_nebula_driver",

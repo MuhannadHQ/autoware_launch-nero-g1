@@ -683,3 +683,11 @@ export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting l
 # NOT on: NERO_LC_LEAD_QUEUE / LEAD_FOLLOW / LEAD_BRAKE (lcfinish-3, LCLEADBRAKE-1130: see lc2check DELIVERY section 4);
 # NERO_LC_SIGHT unchanged (LCSIGHTFIRST-1201: no view cap / hidden-car speed removes the late-seen car's abort without making the change
 # impossible at 20 km/h; the fix is KEEPRIGHT-2's per-cycle rear-view meter).
+# --- lidar range (2026-12-02, mac/app-74; Ahmed: "see the drivers ... for the airys and the fairys and consider the right thing to do
+# for lidar ranges fix them then apply") ---
+# The top lidar's driver (drivers fairy_nebula_driver) was copied from the side lidars' and cut every return at the side lidar's
+# 60 m (RoboSense rs_driver: Airy 60 m, Fairy 150 m). Crossers at junctions were first tracked at ~50 m, never beyond 60 m
+# (seerange 2026-12-01). Raw capture on the car 12-02: the top lidar returns out to 148 m (526 returns/sweep beyond 60 m, 0.9 %);
+# the side lidars never beyond 52 m (their 60 m is right). 80 m = CenterPoint's reach (+-76.8 m) + margin; the validator now checks
+# boxes out to 80 m (was 70). Rollback: delete the line (unset = 60 m as before).
+export NERO_FAIRY_MAX_RANGE=80.0            # top lidar driver: keep returns out to 80 m (was the side lidar's 60 m); 60..150 accepted
