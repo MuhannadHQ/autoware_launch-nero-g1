@@ -644,3 +644,22 @@ export NERO_LC_BUSY_TOWARD=0.3,0.2          # lane_change: the busy-lane early c
 # NERO_BPP_REF_PREV_DRIVEN=1 (behavior_path_planner_common / planner_manager: the reference path behind ego keeps the predecessor ego drove
 # at a junction exit; removes the factor-less brake jab of MVPNOFACTOR-1201 on ix_fxn but moves the junction arrival onto a fast crosser
 # -> the junction batch decides). NERO_LC_GIVEUP_DEADEND=1 stays off (qw0 stuck 2/2).
+# --- ixfinish_1201 (behavior_velocity_planner intersection + behavior_path_planner; QUEUE IXPOLYIDX-1130, BSPASS-1130) ---
+# 29 Nov drive B #5 17:34:48 (the field's only hard brake of drive B, -3.76): the intersection module stopped the robot at the line for a
+# car joining BEHIND it, because its ego-lane polygon started up to 8 m behind the robot (the index was taken on the wrong path; upstream
+# fixed it in c13dd3a31 #10843). NERO_IX_MERGE_ORDER (ixbehind_1130) was the workaround; this is the cause's fix (built in mvropp_1201).
+# Proven on the READY base (ixfinish DELIVERY.md section 2): every junction must-keep decides as without it (ix5 / ix1 / ix2 / nice3 /
+# stops2 / xhead / ixinterp, repeats); ixinterp's ix_fxn brake jab is NOT longer with it (2-6 messages either way: that jab is
+# MVPNOFACTOR-1201's velocity-smoother mechanism). NERO_IX_MERGE_ORDER stays: it still acts with this on (ix5's joiner a4d2).
+# Rollback: delete the line (unset = as shipped).
+export NERO_IX_POLY_IDX=1                   # intersection: the ego-lane polygon starts at the robot's footprint (its rear), not up to 8 m behind it (= upstream c13dd3a31 #10843)
+# kr_trip (the 29 Nov 15:06 trip): a 0.1 s EMERGENCY_STOP right where a left lane change into a turn lane ends (2 of 10 sim runs, a
+# one-cycle knife edge; QUEUE BSPASS-1130): in the cycle the lane change succeeded, static avoidance was promoted and re-run on the OLD
+# lane's reference path (upstream planner_manager), the path sat 3.4 m off for one cycle -> lane_departure_checker -> EMERGENCY_STOP, and
+# obstacle_stop held a stop for a car in the old lane. With the line no module is promoted in that cycle (next cycle instead); proven on
+# the knife edge (lone kr_trip draw 1201-202353: path stays <= 0.14 m, no MRM), every behavior_path_planner must-keep unchanged.
+# Rollback: delete the line (unset = upstream).
+export NERO_BPP_ROOT_RESET_HOLD=1           # behavior_path_planner: no candidate module is promoted in the cycle a succeeded lane change resets the root lanelet
+# NOT on (built in this install, ixfinish DELIVERY.md): NERO_BS_AHEAD_SKIP (blind_spot: a vehicle wholly ahead of the robot's front is not a
+# target; it also shortened a real passer's hold 0.3-0.4 s: QUEUE BSLEAD-1129). NERO_BPP_REF_PREV_DRIVEN (lcfinish3_1201's built_off_bpp/,
+# not in this install) stays off: without the jab the robot meets fast crossers at full speed (QUEUE IXAPPROACH-1201, DECISIONS IXAPPROACH).
