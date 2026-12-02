@@ -630,3 +630,17 @@ export NERO_MVRO_PRIORITY_UNSIGNED=1        # mv_run_out: at an unsigned junctio
 # ix_fxn c60_t7_p0 a stop without planning factor (motion_velocity_planner output, at the lane_change module's start) lasted 4-6 messages
 # (2-3 hard rows) in 3 of 3 runs with it ON vs 1-2 messages (0-1 hard row) in 4 of 4 with it OFF: not explained yet (QUEUE IXPOLYIDX-1130).
 export NERO_CAMERA0_RECT_GPU=1   # cam0gpu_1130: camera0_rect converts + rectifies the front_wide UYVY frame on the GPU (one fused kernel), byte for byte the CPU output; 3.5 -> 0.1 % of total CPU; unset = CPU path (CPU job 2026-11-30)
+# --- lcfinish3_1201 (behavior_path_planner lane_change; QUEUE LCLATE-1129 #8 "too late", 29 Nov drive C 19:38) ---
+# The busy-lane early change (lcfinish2_1201) was undone by a car behind measured only at its current speed (a car speeding up from
+# behind, or seen < 0.5 s: approved, aborted 2 s later = an out-and-back) and held 15 s while static avoidance's shift already moved the
+# robot TOWARD the target lane round the angle-parked row (the gap closed meanwhile). With both lines: S5 (the car's 19:36 bag) middle
+# lane before the U-turn queue in 9/10 runs per map (lcfinish2_1201 8/11), first-change approve-then-abort 3/11 -> 1/7.
+# Rollback: delete the lines (unset = as shipped before).
+export NERO_LC_REAR_ACCEL=0.8               # lane_change: a target-lane car behind speeding up >= 0.8 m/s2 (least squares over 1 s, its first 0.2 s skipped) is predicted speeding up (<= 2.5 m/s2, 3 s, <= 13.9 m/s), never let out by R79 / read as yielding; a car behind seen < 0.5 s holds the approval
+export NERO_LC_BUSY_TOWARD=0.3,0.2          # lane_change: the busy-lane early change (first of >= 2 changes due) is not held by NERO_LC_BUSY_CLEAR while the previous module's path is shifted >= 0.3 m TOWARD the target lane and nowhere > 0.2 m away; the module's own checks decide
+# NOT on (built in this code, lcfinish-3 DELIVERY.md): NERO_LC_LEAD_QUEUE=2.0 (+ NERO_LC_LEAD_FOLLOW=11.5, NERO_LC_LEAD_BRAKE=1.0): pass the
+# placed queue scenes (r_a4k's 0.78 m out-and-back gone) but on the car's 19:37 bag replay (S5b) they led to contacts with the recorded
+# slow queue car a584 (2 of 3 runs) and, with REAR_ACCEL, a 12 s stand at a U-turn exit (ls_uturn) -> QUEUE LCLEADBRAKE-1130.
+# NERO_BPP_REF_PREV_DRIVEN=1 (behavior_path_planner_common / planner_manager: the reference path behind ego keeps the predecessor ego drove
+# at a junction exit; removes the factor-less brake jab of MVPNOFACTOR-1201 on ix_fxn but moves the junction arrival onto a fast crosser
+# -> the junction batch decides). NERO_LC_GIVEUP_DEADEND=1 stays off (qw0 stuck 2/2).
