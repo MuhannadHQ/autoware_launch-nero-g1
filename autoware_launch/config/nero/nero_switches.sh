@@ -663,3 +663,23 @@ export NERO_BPP_ROOT_RESET_HOLD=1           # behavior_path_planner: no candidat
 # NOT on (built in this install, ixfinish DELIVERY.md): NERO_BS_AHEAD_SKIP (blind_spot: a vehicle wholly ahead of the robot's front is not a
 # target; it also shortened a real passer's hold 0.3-0.4 s: QUEUE BSLEAD-1129). NERO_BPP_REF_PREV_DRIVEN (lcfinish3_1201's built_off_bpp/,
 # not in this install) stays off: without the jab the robot meets fast crossers at full speed (QUEUE IXAPPROACH-1201, DECISIONS IXAPPROACH).
+# --- lc2check_1201 (behavior_path_planner lane_change + planner_manager; QUEUE LC2CHECK-1201, LCLEANCONT-1201) ---
+# 29 Nov drive C #8 / #7 (the last U-turn home) and Ahmed's held-lean bar ("holding the lean and only going when the car behind shows a
+# yield"; an approve-then-abort is an out-and-back). (1) The second change (middle -> left) was approved on the candidate check and the
+# approved path's own check called it unsafe 0.8-1.2 s later -> abort (~1 in 4 S5 runs, every stack): the approved check re-reads the car
+# behind every cycle and NERO_LC_R79's speed-up clause read a 0.6 m/s dip in its reported speed as speeding up; the abort RSS then failed
+# at the clipped last pose. With NERO_LC_APPROVE_CHECK the path about to be approved must pass the approved path's check now (same
+# function, same data) and a preview of what that check reads within the next second (the car behind at its recent peak speed + its
+# rise; R79's approved form at the leave or the abort RSS at the end of the change). The approved / abort check itself is unchanged.
+# Rollback: delete the line (unset = as shipped).
+export NERO_LC_APPROVE_CHECK=1,0.0,1.5      # lane_change: an approval must pass the check the approved path is held to (now and previewed 1 s)
+# (2) The held lean dropped for 1-2 cycles when the waiting change was re-created (static avoidance's 0.10 m re-plan displaced the waiting
+# change for one cycle, then the re-created change's first cycle returned the previous path): the path 0.8 m from the leaning robot ->
+# a factor-less -2.8. NERO_LC_LEAN_CARRY's 2nd field = 1: the re-created change outputs the carried lean from its first cycle;
+# NERO_BPP_LEAN_CHAIN: in the displacing cycle the waiting change runs on static avoidance's output (its stops and speeds kept).
+# Rollback: NERO_LC_LEAN_CARRY back to 1.0 (lcfinish2_1201's line above) and delete NERO_BPP_LEAN_CHAIN.
+export NERO_LC_LEAN_CARRY=1.0,1             # lane_change: (replaces the 1.0 above) the carried lean also in the re-created change's first (IDLE) cycle
+export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting lane change displaced by static avoidance's waiting request runs on its output
+# NOT on: NERO_LC_LEAD_QUEUE / LEAD_FOLLOW / LEAD_BRAKE (lcfinish-3, LCLEADBRAKE-1130: see lc2check DELIVERY section 4);
+# NERO_LC_SIGHT unchanged (LCSIGHTFIRST-1201: no view cap / hidden-car speed removes the late-seen car's abort without making the change
+# impossible at 20 km/h; the fix is KEEPRIGHT-2's per-cycle rear-view meter).
