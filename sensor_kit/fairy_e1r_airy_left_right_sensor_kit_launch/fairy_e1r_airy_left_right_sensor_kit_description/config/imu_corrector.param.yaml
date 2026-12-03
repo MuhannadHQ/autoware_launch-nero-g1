@@ -3,6 +3,9 @@
     angular_velocity_stddev_xx: 0.00339
     angular_velocity_stddev_yy: 0.00339
     angular_velocity_stddev_zz: 0.00339
-    angular_velocity_offset_x: -0.005799
-    angular_velocity_offset_y: -0.007148
-    angular_velocity_offset_z: -0.001499
+    # [nero 2026-12-03 GYROBIAS-1129] the gyro's standstill bias measured on 21 stands of 26 + 29 Nov (1,652 s, z IQR 0.00019 rad/s,
+    # the same while driving by RTK heading); the old -0.005799 / -0.007148 / -0.001499 left +0.00495 rad/s (17 deg/min) of yaw drift
+    # in dead reckoning (29 Nov 18:07:56-18:08:22: part of the 14.6 m). Rollback: the old three values.
+    angular_velocity_offset_x: 0.001013
+    angular_velocity_offset_y: 0.000525
+    angular_velocity_offset_z: 0.003286
