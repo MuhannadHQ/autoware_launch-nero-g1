@@ -691,3 +691,35 @@ export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting l
 # the side lidars never beyond 52 m (their 60 m is right). 80 m = CenterPoint's reach (+-76.8 m) + margin; the validator now checks
 # boxes out to 80 m (was 70). Rollback: delete the line (unset = 60 m as before).
 export NERO_FAIRY_MAX_RANGE=80.0            # top lidar driver: keep returns out to 80 m (was the side lidar's 60 m); 60..150 accepted
+# --- lczone_1202 (behavior_path_planner lane_change; QUEUE LCZONEDROP-1201, LCLEANCONT-1201; on top of lc2check_1201) ---
+# 29 Nov drive C #8 (the last U-turn home, middle -> left before U-turn 2123447) and Ahmed's held-lean bar ("holding the lean and only
+# going when the car behind shows a yield"; no in-and-out). (1) While the busy-lane early change waited, NERO_LC_BUSY_CLEAR's reader took
+# the robot's OWN held lean (written into the path it reads) for a static-avoidance shift: the lamp went off with the lean held, and when
+# NERO_LC_BUSY_HOLD's 10 s ran out the commit zone withdrew the waiting change and the 0.9 m lean dropped in one cycle (sim S5: 3 in 10
+# READY draws, path step 0.88 m, factor-less brakes to -3.15). NERO_LC_BUSY_OWN: the reader leaves the own lean out (the lamp stays on),
+# the last change holding its lean waits for the base zone as its own rule, and is not withdrawn when the busy extension ends; at that
+# hold's release (3 s) NERO_LC_YIELD_SEEN also judges the robot's own follower closing >= 1.5 m/s (it may pull out to pass on the target
+# side: sim 1202-104126 / 112119 aborted 1 s after such an approval). 5th field (Ahmed 12-02, indecisive drivers: "the robot should
+# know when to commit"): within 160 m of the lane end a target-lane car behind that NERO_LC_R79_YIELD has measured holding back for
+# the robot (and that is not speeding up again) releases the own-lean hold, so the change goes on its own checks while he still
+# yields (sim stress3 stopgo: held to the base zone, approved 0.8 s before he went -> abort); further out it holds as before (lcfinish-3:
+# released at 172-197 m the change crossed into the far-left outline). Rollback: delete the line (unset = as shipped); 4 fields = no
+# release.
+export NERO_LC_BUSY_OWN=1,0.5,1.5,3,160     # lane_change: the busy-lane early wait holds the robot's own lean, lamp on, not withdrawn; own follower judged at the release; a measured yielder releases it within 160 m of the lane end
+# NERO_LC_APPROVE_CHECK 4th field = 1 (Ahmed 12-02, indecisive drivers; replaces lc2check_1201's 1,0.0,1.5 above): at the approval a
+# target-lane car behind whose speed has risen since its lowest of the last 1 s by >= 0.5 m/s at >= 0.8 m/s2 (NERO_LC_REAR_ACCEL's own
+# measure) is judged as NERO_LC_REAR_ACCEL will judge it a moment later: no NERO_LC_R79 let-out, the abort RSS at the end of the change
+# with REAR_ACCEL's prediction (that rate <= 2.5 m/s2 for 3 s, <= 13.9 m/s); also a car latched as yielding once it speeds up again.
+# Approval side only (the approved-path check and the abort are untouched): a driver who took his yield back is not approved into
+# and then aborted from (sim stress3 hover: approved 0.6 s after he turned up again, aborted). Field price (29 Nov cut): +15 refused
+# car-cycles of 1,334, approval windows unchanged. 5th field 0.15 (wait and see): a car behind within 40 m that slowed >= 1 m/s in
+# the last 3 s and is now >= 0.15 m/s above its 1-s low, that low 0.1-0.5 s old, holds the approval <= 0.4 s, until it either holds
+# its speed (go) or reads as speeding up again (the rule above): the approval no longer lands at the moment a driver takes his yield
+# back (sim stress3 waver1 / hover: approved 0.0-0.25 s after his low, aborted 0.4-0.9 s later). Field price 5 car-cycles of 1,334.
+# Rollback: back to 1,0.0,1.5 (both fields off) or 1,0.0,1.5,1 (the 5th off).
+export NERO_LC_APPROVE_CHECK=1,0.0,1.5,1,0.15  # lane_change: the approval preview judges a car speeding up again behind as NERO_LC_REAR_ACCEL will, and waits to see one just turning up
+# NOT on: NERO_LC_LEAN_CARRY's 2nd field = 2 (built in lczone_1202 for LCLEANCONT-1201's known limit: a waiting change with NO held
+# lean re-created within 1 s would output its waiting path on its first (IDLE) cycle, not the previous module's). Left OFF: that cycle
+# brakes ~0.25 s earlier into the left.yaml qw0 queue wait and tipped its queue deadlock (stuck 3 of 9 vs 0 of 6 without it; READY 1 of
+# 11). NERO_LC_LEAN_CARRY stays 1.0,1 (lc2check_1201's line above).
+# NOT on: NERO_LC_LEAD_APPROVE (built, OFF: LCLEADBRAKE-1130's bar not met, the LEAD rules stay OFF; lczone DELIVERY section 4).
