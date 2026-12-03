@@ -32,7 +32,9 @@
       resolution: 2.0
 
       # The number of iterations required to calculate alignment
-      max_iterations: 30
+      # [nero 2026-12-03 NDTLOST-1129] 30 -> 50: on 29 Nov 18:07:48.5 the scan that had to climb a 1.9 m map height step at
+      # step_size 0.1 m converged in 33 iterations; at 30 it was dropped and the pose was lost 14.6 m. Rollback: 30.
+      max_iterations: 50
 
       # Number of threads used for parallel computing
       num_threads: 4
