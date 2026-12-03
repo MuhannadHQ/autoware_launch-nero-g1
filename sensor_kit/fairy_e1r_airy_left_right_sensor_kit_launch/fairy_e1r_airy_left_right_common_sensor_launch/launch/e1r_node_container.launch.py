@@ -64,6 +64,31 @@ def _near_dust_params(value):
         return None
 
 
+_BLOOM_KEYS = {
+    "min_distance": float, "max_distance": float, "core_min_intensity": int, "max_intensity": int, "max_ratio": float,
+    "azimuth_reach": float, "elevation_reach": float, "range_tol_abs": float, "range_tol_rel": float,
+    "column_half_width": float, "column_min_z": float, "column_max_z": float, "column_max": int,
+}
+
+
+def _near_bloom_params(value):
+    """NERO_E1R_BLOOM=1 (the package defaults) or <key>=<value>,... (overrides) or None (unkshape 2026-12-03)."""
+    value = value.strip()
+    if not value or value.lower() in ("0", "false", "off"):
+        return None
+    params = {"bloom.enabled": True}
+    if value.lower() in ("1", "true", "on"):
+        return params
+    try:
+        for kv in value.split(","):
+            k, v = kv.split("=")
+            params["bloom." + k.strip()] = _BLOOM_KEYS[k.strip()](v)
+        return params
+    except (ValueError, KeyError):
+        print(f"[e1r_node_container] NERO_E1R_BLOOM='{value}' is not 1 or key=value pairs: bloom stage off")
+        return None
+
+
 def launch_setup(context, *args, **kwargs):
     pkg_dir = get_package_share_directory("fairy_e1r_airy_left_right_common_sensor_launch")
     cropbox_param_file = os.path.join(pkg_dir, "config", "crop_box_filter_self.param.yaml")
@@ -85,6 +110,14 @@ def launch_setup(context, *args, **kwargs):
     if near_dust and not near_weak:
         print("[e1r_node_container] NERO_E1R_NEAR_DUST needs NERO_E1R_NEAR_WEAK (the same component): dust stage off")
         near_dust = None
+    # [nero 2026-12-03 UNKOUTLINE-1203, unkshape] NERO_E1R_BLOOM=1 also runs the component's bloom stage: the very weak
+    # halo (intensity <= 3) a saturated reflector smears into its neighbouring pixels at its own range, 6-25 m from the
+    # sensor (11-29 17:38:21: a parked car's UNKNOWN outline followed it 0.85 m toward the path -> obstacle_stop -2.57).
+    # Same component, so it needs NERO_E1R_NEAR_WEAK. Unset: the component's parameters are exactly as before.
+    near_bloom = _near_bloom_params(os.environ.get("NERO_E1R_BLOOM", ""))
+    if near_bloom and not near_weak:
+        print("[e1r_node_container] NERO_E1R_BLOOM needs NERO_E1R_NEAR_WEAK (the same component): bloom stage off")
+        near_bloom = None
     dc_output = "near_weak_filter/input" if near_weak else "pointcloud_before_sync"
 
     driver_params = {
@@ -150,7 +183,7 @@ def launch_setup(context, *args, **kwargs):
                 plugin="autoware::near_weak_return_filter::NearWeakReturnFilterComponent",
                 name="near_weak_return_filter",
                 remappings=[("input", dc_output), ("output", "pointcloud_before_sync")],
-                parameters=[dict(near_weak, **near_dust) if near_dust else near_weak],
+                parameters=[dict(near_weak, **(near_dust or {}), **(near_bloom or {}))],
                 extra_arguments=[{"use_intra_process_comms": True}],
             )
         )
