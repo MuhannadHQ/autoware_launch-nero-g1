@@ -725,3 +725,21 @@ export NERO_LC_APPROVE_CHECK=1,0.0,1.5,1,0.15  # lane_change: the approval previ
 # brakes ~0.25 s earlier into the left.yaml qw0 queue wait and tipped its queue deadlock (stuck 3 of 9 vs 0 of 6 without it; READY 1 of
 # 11). NERO_LC_LEAN_CARRY stays 1.0,1 (lc2check_1201's line above).
 # NOT on: NERO_LC_LEAD_APPROVE (built, OFF: LCLEADBRAKE-1130's bar not met, the LEAD rules stay OFF; lczone DELIVERY section 4).
+# --- lcnosafe_1203 (behavior_path_planner lane_change + behavior_velocity speed_bump; QUEUE LCNOSAFE-1203, BUMPFACTOR-1203; on top of
+# lczone_1202) ---
+# 29 Nov drive B #10 (17:40:38-58, e40 2097124): a right change due before the end of 2097124 was held (307905 beside, then NERO_LC_SIGHT
+# for the chase car 10 m behind) inside NERO_LC_GIVEUP's zone, and the give-up never acted: the zone and its 3 m/s gate were judged at the
+# highest speed of the LAST 8 s only, and inside the approach the robot slowed for longer than that (bump 2119938 to 7 km/h, the rolling
+# wait's own cap) -> the zone shrank faster than the distance to the waiting stop, then the gate shut -> stand at the waiting stop with the
+# lamp on, takeover at 1 km/h (Ahmed 23 Nov: "no standing is dangerous ... so it doesnt change blind"). NERO_LC_GIVEUP_HOLDV: the zone is
+# judged at the highest speed the robot had on this lane under this route while a change this way was wanted (a latch per direction; a
+# new route starts over; it carries over a lane switch fed <= 20 s before, or into the lane beside on the change's side = the robot made
+# one change of this route toward it, #10's two changes in a row); a robot that entered the lane slowly never had 3 m/s there and keeps
+# the wait (lcgv c13). Only the give-up's timing moves; every safety check and the change itself are untouched. Rollback: delete the
+# line (unset = as shipped).
+export NERO_LC_GIVEUP_HOLDV=1                        # lane_change NERO_LC_GIVEUP: the zone and its 3 m/s gate are judged at the lane's approach speed, not the last 8 s
+# speed_bump published no planning factor (0 of 20,389 messages on 29 Nov drive B; reason None on the dashboard at every bump, Ahmed's #4
+# "why"; upstream main has none either). NERO_SPEED_BUMP_FACTOR: a SLOW_DOWN factor (the bump's lanelet id, its slow_down_speed) while
+# the bump limits the robot; the path and its speeds are untouched. The dashboard shows it once the bridge relays
+# /planning/planning_factors/speed_bump (Mac). Rollback: delete the line.
+export NERO_SPEED_BUMP_FACTOR=1                      # behavior_velocity speed_bump: SLOW_DOWN planning factor while a bump slows the robot
