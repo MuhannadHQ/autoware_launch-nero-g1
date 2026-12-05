@@ -768,3 +768,13 @@ export NERO_SOA_INLANE_HARD=0.0                      # static_obstacle_avoidance
 # mission planner refused it, the lamp went off ~3 s and the lean came back early (S5b 1203-145853, S5 r2 1203-141447). 2nd field: no
 # latch on such a lane (the zone, gate and lean-back on the last 8 s, as before lcnosafe_1203). Rollback: delete the line (= HOLDV=1).
 export NERO_LC_GIVEUP_HOLDV=1,1                      # lane_change NERO_LC_GIVEUP: HOLDV's latch is not used where the way straight on has no route to the goal
+# --- lchold_1203 (behavior_path_planner lane_change; QUEUE LCHOLD5823-1203; on top of soacrawl_1203) ---
+# S5's parked car 5823 (the last U-turn approach home): the waiting left change was approved 19 m before it while static avoidance was
+# still building its in-lane pass (its path 0.30 m over at the prepare end, 1.10 m needed at 5823); the approved path passed 5823's
+# corner with the body at ~0 m, obstacle_stop put its stop on 5823 in that same cycle, a car behind then made the path unsafe,
+# NERO_LC_ABORT_ROOM refused the abort (5823 inside the return length) and the robot stood on the approved path to the end (sim
+# 1203-194802; lczone 174131 / 212633 / 214515). NERO_LC_PATH_CLEAR: the path about to be approved must keep >= 0.3 m (static avoidance's
+# hard-margin body gap) between the robot's footprint and every standing object touching the current lanes, from the robot to the end
+# of its lane changing; closer -> the approval waits (the lean and the lamp are held, static avoidance keeps its in-lane pass, the change
+# comes once a path clears). The approved path, its abort and cancel are untouched. Rollback: delete the line.
+export NERO_LC_PATH_CLEAR=0.3                        # lane_change updateLaneChangeStatus: no approval of a path passing a standing current-lane object < 0.3 m
