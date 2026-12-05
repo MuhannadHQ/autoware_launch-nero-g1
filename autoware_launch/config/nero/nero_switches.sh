@@ -743,3 +743,28 @@ export NERO_LC_GIVEUP_HOLDV=1                        # lane_change NERO_LC_GIVEU
 # the bump limits the robot; the path and its speeds are untouched. The dashboard shows it once the bridge relays
 # /planning/planning_factors/speed_bump (Mac). Rollback: delete the line.
 export NERO_SPEED_BUMP_FACTOR=1                      # behavior_velocity speed_bump: SLOW_DOWN planning factor while a bump slows the robot
+# --- soacrawl_1203 (behavior_path_planner static_obstacle_avoidance + lane_change; QUEUE PARKCRAWL-1129, OUTLINESTUCK-1202,
+# GIVEUPREFUSED-1203; on top of lcnosafe_1203) ---
+# 29 Nov C#6 19:31:39 "bad": 12 s at obstacle_slow_down's 1.0 m/s floor past parked car 4e52 in a two-way street with the opposite lane
+# free. Static avoidance getAvoidMargin: NERO_SOA_INLANE_SOFT capped 4e52's margin at the in-lane margin and NERO_SOA_INLANE_HOLD kept it at
+# the hard margin 0.71 m (robot centre to box = a 0.30 m body gap, < obstacle_slow_down's car-static min_lat_margin 0.4) for the whole
+# pass (sim 1203-162739 / 163311 = the field cycle by cycle; hold off: 0.55 m, no floor). NERO_SOA_INLANE_OUT: an in-lane / held cap
+# that leaves the body < 0.5 m (obstacle_slow_down's full-speed gap) to the box gives way to the stock margin while the side the
+# shift goes to has been clear 1 s (no person within the deeper body side + 1.5 m from 3 m behind to the far end + 8 m; no oncoming /
+# crossing car within + 2.5 m up to the far end + 30 m + 6 s x v; no car in another track within + 3.0 m from 60 m / 8 s x closing
+# behind to the far end + 10 m = NERO_SOA_SIDE's reach); a busy side brings the cap back at once (in lane, slowed by the table, as
+# today), final once the robot had moved out (no left-right-left).
+# S5's parked car 5823 (the last U-turn approach home): its box leaves the hard margin 0.06 m inside the lane but fails the in-lane
+# test's 0.1 m, so a draw whose first cycle missed the verdict got the stock 1.50 m line into the next lane with cars beside ->
+# NERO_SOA_SIDE stopped the robot 2 m before 5823 for good (the sim's stands, OUTLINESTUCK-1202). NERO_SOA_INLANE_HARD: such a box is
+# capped at the hard margin (body inside the lane) with no earlier verdict; NERO_SOA_INLANE_OUT lifts it only when the side is clear.
+# Vehicles only (CAR / TRUCK / BUS / TRAILER): an UNKNOWN hull that grows (a wall piece) keeps today's handling (sim 1203-191418).
+# Such a plan keeps the body only 0.0-0.1 m inside the line, and NERO_SOA_SIDE's pause passes only at holds 0.5 / 0.1 m off it: with
+# the switch the pause also tries a hold at the hard need (never past the line) before it stops (sim 1203-172927 stood for good).
+# The hard margin is never cut; no stop, brake or side check is weakened. Rollback: delete the two lines (unset = lcnosafe_1203).
+export NERO_SOA_INLANE_OUT=0.5                       # static_obstacle_avoidance getAvoidMargin: the in-lane cap gives way to the stock margin when it leaves < 0.5 m and the side is clear
+export NERO_SOA_INLANE_HARD=0.0                      # static_obstacle_avoidance getAvoidMargin: a vehicle box whose hard margin keeps the body inside the lane is capped at the hard margin
+# lcnosafe_1203's latch made a give-up due on a lane whose way straight on has no route to the goal (U-turn 2123447's approach): the
+# mission planner refused it, the lamp went off ~3 s and the lean came back early (S5b 1203-145853, S5 r2 1203-141447). 2nd field: no
+# latch on such a lane (the zone, gate and lean-back on the last 8 s, as before lcnosafe_1203). Rollback: delete the line (= HOLDV=1).
+export NERO_LC_GIVEUP_HOLDV=1,1                      # lane_change NERO_LC_GIVEUP: HOLDV's latch is not used where the way straight on has no route to the goal
