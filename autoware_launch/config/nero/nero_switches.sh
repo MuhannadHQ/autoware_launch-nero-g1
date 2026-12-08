@@ -778,3 +778,30 @@ export NERO_LC_GIVEUP_HOLDV=1,1                      # lane_change NERO_LC_GIVEU
 # of its lane changing; closer -> the approval waits (the lean and the lamp are held, static avoidance keeps its in-lane pass, the change
 # comes once a path clears). The approved path, its abort and cancel are untouched. Rollback: delete the line.
 export NERO_LC_PATH_CLEAR=0.3                        # lane_change updateLaneChangeStatus: no approval of a path passing a standing current-lane object < 0.3 m
+# --- abortsoa_1208 (behavior_path_planner lane_change; QUEUE ABORTINTO5823-1203; on top of lchold_1203; univ abortsoa/v12e) ---
+# S5's parked car 5823 (half the kerb lane deep, 1.16 m left to the line, robot 0.82 m wide): an approved left change aborted back onto
+# static avoidance's line past it (obstacle_stop at 5 m/s, -3.8 m/s2, a stand), or crept / squeezed past it in lane. Ahmed 12-07 ~22:25:
+# "30s wait isnt practical and crepping at walking speed is dangerous in a main street"; his own passes of deep parked cars: ~2 s more
+# standing then out from standstill with a full lane change (4-6 km/h at the line, body gap ~0.9 m), or still moving out from ~26 m
+# before the car's rear at 16-17 km/h (gap 0.94), never an in-lane squeeze, never closer than 0.46 m.
+# NERO_LC_ABORT_CLEAR=<gap>,<mode>,<v_min>,<v_parked>,<close>,<pass>,<real>: approval only where an abort's return keeps >= 0.15 m to
+#   every parked vehicle (<= 1.0 m/s); an abort beside a standing car only where its own return passes it by >= 0.80 m planned (~0.6 m
+#   body), else the robot stays on the approved change and obstacle_stop stops it behind the car.
+# NERO_LC_STUCK_CLEAR=0.42: while stuck, a standing current-lane car the approved path clears by >= 0.42 m is judged by that clearance,
+#   not by the RSS box upstream adds when stuck.
+# NERO_LC_STAND_OUT=<body gap>,<max heading deg>,<safe s>,<mode>: held stuck behind a standing car the approved path passes < 0.6 m,
+#   the first stand-start change around it (prepare 1-2 m, strict RSS safe for 1.0 s, heading <= 25 deg) clearing every standing
+#   current-lane car by >= 0.6 m replaces the approved path (the change stays approved).
+# NERO_LC_CANCEL_CLEAR=1: a change in its prepare phase is not cancelled onto the previous module's line where that line passes a
+#   standing current-lane car < 0.80 m (an in-lane squeeze); it stays approved, the hold stops the robot behind the car.
+# NERO_LC_RUN_CLEAR=<gap>,<trigger>,<max bump>,<max heading deg>,<max a_lat>,<mode>: while an approved normal change runs and its last
+#   verdict is safe, a path passing a standing current-lane car under <trigger> m is bumped sideways toward the target lane (smooth
+#   from ~1 m ahead, full before the car, the rest of the same change scaled: same end, same lamp, still approved) until it keeps
+#   <gap> m, only if the bumped path passes the approved-path check with the strict RSS; else the path is kept as it is. It never holds,
+#   cancels, aborts or stops anything. obstacle_stop, its margins and every brake are untouched.
+# Rollback: delete these five lines (= lchold_1203 as on the car; the earlier v11 candidate's single NERO_LC_ABORT_CLEAR line is not in this set).
+export NERO_LC_ABORT_CLEAR=0.15,1,2.0,1.0,1.0,0.80,2       # lane_change: approval clear of parked cars + abort only onto a >= 0.80 m return
+export NERO_LC_STUCK_CLEAR=0.42                             # lane_change: stuck behind a standing car the path clears >= 0.42 m -> judged by that
+export NERO_LC_STAND_OUT=0.6,25,1.0,1                       # lane_change: stuck behind a squeezed standing car -> a stand-start change around it
+export NERO_LC_CANCEL_CLEAR=1                               # lane_change: no prepare-phase cancel onto an in-lane squeeze of a standing car
+export NERO_LC_RUN_CLEAR=0.70,0.55,0.6,6,0.6,1              # lane_change: a running change passing a standing car < 0.55 m is bumped to >= 0.70 m
