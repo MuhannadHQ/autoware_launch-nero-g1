@@ -805,3 +805,15 @@ export NERO_LC_STUCK_CLEAR=0.42                             # lane_change: stuck
 export NERO_LC_STAND_OUT=0.6,25,1.0,1                       # lane_change: stuck behind a squeezed standing car -> a stand-start change around it
 export NERO_LC_CANCEL_CLEAR=1                               # lane_change: no prepare-phase cancel onto an in-lane squeeze of a standing car
 export NERO_LC_RUN_CLEAR=0.70,0.55,0.6,6,0.6,1              # lane_change: a running change passing a standing car < 0.55 m is bumped to >= 0.70 m
+# --- junction 2026-12-08 (behavior_velocity_planner blind_spot + intersection; QUEUE BSFOLLOW + MERGEBEHIND-1201 + BSLEAD-1129; on top of
+# abortsoa_1208; univ junction/fix = abortsoa/v12e + a93a056448 + 4a8f891ed0 + 516a407d14, car: univ_car junction/car) ---
+# NERO_BS_OWN_PATH=<follow_overlap_m>,<lead_margin_m>,<lead_heading_deg>,<follow_deadband_m>,<follow_max_decel_mps2>: a vehicle on
+#   the robot's own path is not a blind-spot target: a follower (behind the robot's rear, its box reaching > 0.0 m into the robot's
+#   band, kept while < 0.15 m out of it, and NOT closing in: the braking it needs to stay behind the robot <= 1.0 m/s2) or a leader
+#   (its rear > 0.0 m ahead of the robot's front, travelling along ego's turn path within 30 deg). A vehicle ahead that crosses
+#   ego's turn path, and a car coming up fast in the band, stay targets.
+# NERO_IX_JOIN_BEHIND=1: with NERO_IX_MERGE_ORDER, a car whose path joins ego's lane behind the robot's rear (judged by time at the
+#   joining place) is a follower, not a merge: no re-stop of a robot crawling off its stop line.
+# Rollback: delete these two lines = the car before.
+export NERO_BS_OWN_PATH=0.0,0.0,30,0.15,1.0                # blind_spot: a follower / leader on the robot's own path is not a target
+export NERO_IX_JOIN_BEHIND=1                                # intersection: a car joining ego's lane behind the robot is a follower, not a merge
