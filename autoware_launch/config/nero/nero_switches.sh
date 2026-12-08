@@ -82,7 +82,13 @@ export NERO_IX_NO_CENTERLINE_KEEP_CHECK=1
 # speed. Remove this line (and restart Autoware) to switch it off.
 export NERO_IX_PULLAWAY_ACC=3.0
 export NERO_KEEP_RIGHT_LANES=60,40
-export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30
+# keepright_1208 (KEEPRIGHT-2, 2026-12-08): the keep-right gate reads a rear view METER (how far back the target lane is really
+# seen, from behavior_path_planner's occupancy grid, every cycle) instead of a fixed 40 m, and moves in two slow steps (lamp + 3 s
+# drift to 0.25 m inside the line, then one crossing). Fields 5-11: src 1 (meter), margin 2 m, v_min 4.5 m/s, lean 3 s, gap 3 s,
+# steady 1 s, request margin 2 m. NERO_LC_REAR_METER: free max 5, occupied min 65, grid age 0.4 s, range 60 m, cell 2 m, edge 0.25 m,
+# markers 0. Rollback: export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30 (= the fixed 40 m, bit for bit) and delete NERO_LC_REAR_METER.
+export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30,1,2,4.5,3,3,1,2
+export NERO_LC_REAR_METER=5,65,0.4,60,2,0.25,0
 # [nero 2026-10-24] parking in the registered spot (package parking_1024): Autoware's Parking scenario
 # [nero 2026-10-24] (freespace planner); every line below acts only while Autoware parks
 export NERO_COSTMAP_POINTS_FLOOR=1
