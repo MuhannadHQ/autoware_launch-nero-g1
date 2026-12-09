@@ -823,3 +823,8 @@ export NERO_LC_RUN_CLEAR=0.70,0.55,0.6,6,0.6,1              # lane_change: a run
 # Rollback: delete these two lines = the car before.
 export NERO_BS_OWN_PATH=0.0,0.0,30,0.15,1.0                # blind_spot: a follower / leader on the robot's own path is not a target
 export NERO_IX_JOIN_BEHIND=1                                # intersection: a car joining ego's lane behind the robot is a follower, not a merge
+# --- mainlc 2026-12-09 (Ahmed 12-09 "install the updates to jetson"; NeroStation /work/ahmed/mainlc DELIVERY.md sections 1, 3, 4, 5;
+# universe v0.44.2: m1_1208, lcabort_1208, qpace_1209, lcabort_d65 on top of fixes-2026-12-08) ---
+# m1_1208 (RLEAN-F2): a static-avoidance target on the side of the route's next lane change, near the lane end, is handed to the
+#   lane change instead of shifted around (no lean away from the change). Rollback: delete the line.
+export NERO_SOA_ROUTE_LC_SIDE=1                            # static_obstacle_avoidance: no shift away from the route's next change
