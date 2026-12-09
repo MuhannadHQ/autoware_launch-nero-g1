@@ -119,7 +119,7 @@ export NERO_FREESPACE_MIN_SEGMENT=1.5,1.0,0.5,20 NERO_FREESPACE_STALL_S=5 NERO_F
 # ixghost_1026: a flat UNKNOWN (never reported >= 0.2 m tall) reporting < 3.5 m/s is not a collision target of the intersection module
 export NERO_IX_UNKNOWN_FLAT=0.2,3.5
 export NERO_SOA_RETURN_NO_NEED=1 NERO_SOA_LANE_BLOCKED=1 NERO_SOA_RETURN_CLEAR=1   # narrowweave_1026 (= returnshift_1026 fixed + the clear way back): returns / passes clear of standing objects
-export NERO_LC_ROUTE_GATE=1 NERO_LC_FIX_10819=1 NERO_LC_FRENET_ROOM=1 NERO_LC_STOP_COMFORT=1.0,1,2.0,1 NERO_LC_SHORT_WINDOW=1 NERO_LC_STOP_AT_TARGET=1.0 NERO_LC_FIX_11545=1 NERO_LC_MULTI_STOP_OFFSET=2.0 NERO_LC_MULTI_WAIT_CRAWL=2.5 NERO_LC_MULTI_YIELD_FRONT=1 NERO_LC_WAIT_COMFORT=1.0 NERO_LC_INCH_CLEAR=1.0 NERO_LC_DRIVABLE_DEDUP=1 NERO_LC_TRAILING_LIKELY=0.3 NERO_LC_MULTI_STAND_OFFSET=10 NERO_LC_MULTI_STAND_PREPARE=1 NERO_LC_DELAY_NO_ROOM=0 NERO_LC_MULTI_ROLL=1 NERO_LC_SIGNALLED_PREPARE=1 NERO_LC_MULTI_FRONT_HEADWAY=1 NERO_LC_CONT_SHORT_PREPARE=0.0 NERO_LC_CONT_FINISH=0.3,3   # streamjoin_1027 (replaces lcfinish_1027 / routelc_1026): route-required lane changes + joining a stream from the waiting place (lane change module)
+export NERO_LC_ROUTE_GATE=1 NERO_LC_FIX_10819=1 NERO_LC_FRENET_ROOM=1 NERO_LC_STOP_COMFORT=1.0,1,2.0,1,0.5,0.5,0.5,0.85,0.5,2.0,0.6,1.0 NERO_LC_SHORT_WINDOW=1 NERO_LC_STOP_AT_TARGET=1.0 NERO_LC_FIX_11545=1 NERO_LC_MULTI_STOP_OFFSET=2.0 NERO_LC_MULTI_WAIT_CRAWL=2.5 NERO_LC_MULTI_YIELD_FRONT=1 NERO_LC_WAIT_COMFORT=1.0 NERO_LC_INCH_CLEAR=1.0 NERO_LC_DRIVABLE_DEDUP=1 NERO_LC_TRAILING_LIKELY=0.3 NERO_LC_MULTI_STAND_OFFSET=10 NERO_LC_MULTI_STAND_PREPARE=1 NERO_LC_DELAY_NO_ROOM=0 NERO_LC_MULTI_ROLL=1 NERO_LC_SIGNALLED_PREPARE=1 NERO_LC_MULTI_FRONT_HEADWAY=1 NERO_LC_CONT_SHORT_PREPARE=0.0 NERO_LC_CONT_FINISH=0.3,3   # streamjoin_1027 (replaces lcfinish_1027 / routelc_1026): route-required lane changes + joining a stream from the waiting place (lane change module)
 export NERO_CRUISE_CUTIN_YIELD=3.0,12,1.2,2.0,2.0,2 NERO_CRUISE_CUTIN_STEEP=40,90,3.0,6.0,2.5   # cutin_1027: obstacle_cruise eases off for a car squeezing in beside / just ahead, brakes for a car turning in from the side that can no longer stop (QUEUE CUT)
 export NERO_OSD_NOT_IN_WAY=3.0,1.1,30,0.2,0.3,1.0,0.5 NERO_CRUISE_YIELD_GAIN=0.2,0.5   # mergeahead_1027: obstacle_slow_down no longer slows for a moving vehicle that is not in the way (separating / keeping its lane beside), cutin_1027's squeeze yield brakes at its maximum only if that buys clearance (QUEUE SPD / CUTY)
 export NERO_CRUISE_CUTIN_EARLY=1.5,0.5,0.5,0.05,0.5,1.0,2.5 NERO_CRUISE_CUTIN_TAPER=0.1,0.05   # cutinyield_1027: obstacle_cruise's squeeze yield starts early and shallow for a faster car moving in from beside (measured against its own lane), and asks only the braking that buys clearance (no crawl for a car that passes and pulls away; QUEUE C56M)
@@ -229,7 +229,7 @@ export NERO_DIAG_HZ=10   # diaghz_1111: localization + control: gyro_odometer, N
 
 # mainlane_1111 (2026-11-11): main-road lane changes (ABLC able to run, SOA hand-off, terminal overrun, rear-gap rule without indicators)
 export NERO_ABLC_LANES=1 NERO_ABLC_CENTRE=1.0,3.0,20 NERO_ABLC_WAIT=3.0 NERO_SOA_ABLC_HANDOFF=1.0 NERO_ABLC_CROSS=0.3,0.0 NERO_ABLC_BLINK=1
-export NERO_LC_PASSED_CLEAR=0.8 NERO_LC_TERMINAL_OVERRUN=3.0,0.3,1,1.5 NERO_LC_R79_YIELD=0.3,1.0,1.0,4.0,3.0
+export NERO_LC_PASSED_CLEAR=0.8 NERO_LC_TERMINAL_OVERRUN=3.0,0.3,1,1.5,0.2 NERO_LC_R79_YIELD=0.3,1.0,1.0,4.0,3.0
 export NERO_LC_R79_REAR=1.0,2.0,1.0,1 NERO_LC_R79_SHIELD=1.0 NERO_LC_HOLD_COMMITTED=1
 
 # cpusafe_1112 (2026-11-12): two debug evaluators left out (universe launch switches). Both only publish metrics; nothing on
@@ -831,7 +831,7 @@ export NERO_SOA_ROUTE_LC_SIDE=1                            # static_obstacle_avo
 # lcabort_1208 (LCABORT-1208): a fast car closing from behind in the target lane -> abort at once and return firmly when the
 #   return clears it; near the lane end stop at the re-change's reach, re-change, U-turn. Also changes in place above:
 #   NERO_LC_STOP_COMFORT 1.0 -> 4+ fields, NERO_LC_TERMINAL_OVERRUN 3.0,0.3 -> 4+ fields (lcabort_d65 sets the final values).
-export NERO_LC_ABORT_CLOSER=2.5,0.1,2.0,6.0,0.5,2.0,1.0,6.0,4.0             # lane_change: abort + firm return for a fast closer from behind
+export NERO_LC_ABORT_CLOSER=2.5,0.1,2.0,6.0,0.5,2.0,1.0,6.0,4.0,1.0             # lane_change: abort + firm return for a fast closer from behind
 # qpace_1209 (S5QUEUE): within 120 m of the terminal a waiting route change paces beside a slow moving target-lane queue (slot
 #   ride / drop back, a speed cap only) and refuses its own approval beside the queue; never loosens a check or a brake.
 export NERO_LC_QUEUE_PACE=120,1.0,0.5,0.8,12,1,5.0,0.3,1.0,0.8,0.3  # lane_change: pace into a crawling U-turn queue
