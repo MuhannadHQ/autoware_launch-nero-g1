@@ -832,3 +832,6 @@ export NERO_SOA_ROUTE_LC_SIDE=1                            # static_obstacle_avo
 #   return clears it; near the lane end stop at the re-change's reach, re-change, U-turn. Also changes in place above:
 #   NERO_LC_STOP_COMFORT 1.0 -> 4+ fields, NERO_LC_TERMINAL_OVERRUN 3.0,0.3 -> 4+ fields (lcabort_d65 sets the final values).
 export NERO_LC_ABORT_CLOSER=2.5,0.1,2.0,6.0,0.5,2.0,1.0,6.0,4.0             # lane_change: abort + firm return for a fast closer from behind
+# qpace_1209 (S5QUEUE): within 120 m of the terminal a waiting route change paces beside a slow moving target-lane queue (slot
+#   ride / drop back, a speed cap only) and refuses its own approval beside the queue; never loosens a check or a brake.
+export NERO_LC_QUEUE_PACE=120,1.0,0.5,0.8,12,1,5.0,0.3,1.0,0.8,0.3  # lane_change: pace into a crawling U-turn queue
