@@ -28,6 +28,20 @@ def _bool(value: str) -> bool:
     return value.strip().lower() in ("true", "1", "yes")
 
 
+# [nero 2026-12-09 side-lidar range] Since 2026-04-15 (2448867, "false detection issue") each side Airy keeps only a box beside the
+# robot (x -3.5..5.5 m, 0.55..5.5 m out, base_link), so behind the robot only the top lidar sees, and the chase car straight behind
+# hides the next lane from it. NERO_AIRY_RANGE_CROP=off loads the body self-crop only (crop_box_filter_self.param.yaml, as before
+# 04-15): the Airy's whole range reaches perception and the trip recorder. Unset / on = the 04-15 keep box, exactly as before.
+def _airy_crop_file(side: str) -> str:
+    value = os.environ.get("NERO_AIRY_RANGE_CROP", "").strip().lower()
+    if value in ("off", "0", "false"):
+        print(f"[airy_{side}_node_container] NERO_AIRY_RANGE_CROP=off: full range, body self-crop only")
+        return "crop_box_filter_self.param.yaml"
+    if value not in ("", "on", "1", "true"):
+        print(f"[airy_{side}_node_container] NERO_AIRY_RANGE_CROP='{value}' is not on/off: the 04-15 keep box")
+    return f"crop_box_filter_self_{side}.param.yaml"
+
+
 # [nero 2026-11-06 AEBD2, aebdust_1106] The dust cloud in front of the bumper is also seen by the side Airys (11-04 14:46:32 /
 # 18:21:19: the LEFT Airy's view of it made obstacle_stop stop the robot for 0.7-1.4 s after the E1R's dust stage removed its own
 # part). NERO_AIRY_NEAR_DUST=1 runs the near weak return filter's dust tests on this Airy in FOLLOWER mode: it has no gate of its
@@ -75,7 +89,7 @@ def _airy_dust_params(value):
 
 def launch_setup(context, *args, **kwargs):
     pkg_dir = get_package_share_directory("fairy_e1r_airy_left_right_common_sensor_launch")
-    cropbox_param_file = os.path.join(pkg_dir, "config", "crop_box_filter_self_left.param.yaml")
+    cropbox_param_file = os.path.join(pkg_dir, "config", _airy_crop_file("left"))
     dc_param_file = os.path.join(pkg_dir, "config", "distortion_corrector_node.param.yaml")
     # [nero 2026-11-05 jolt] NERO_LIDAR_MOTION_3D=1: correct each sweep in 3D with the IMU's roll / pitch / yaw rate
     # (upstream DistortionCorrector3D: use_3d_distortion_correction). Unset / any other value: the param file as is.

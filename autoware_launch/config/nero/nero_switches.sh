@@ -699,6 +699,13 @@ export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting l
 # the side lidars never beyond 52 m (their 60 m is right). 80 m = CenterPoint's reach (+-76.8 m) + margin; the validator now checks
 # boxes out to 80 m (was 70). Rollback: delete the line (unset = 60 m as before).
 export NERO_FAIRY_MAX_RANGE=80.0            # top lidar driver: keep returns out to 80 m (was the side lidar's 60 m); 60..150 accepted
+# --- side-lidar range (2026-12-09, mac/app-e3; Ahmed: "why are we cutting the lidar views also when the vehicle leans it should
+# have a clear view of the lane" + "we will use it without this cropping") ---
+# Since 2026-04-15 (2448867, "false detection issue") each side Airy kept only x -3.5..5.5 m, 0.55..5.5 m out, so behind the robot
+# only the top lidar (centre) saw, and the chase car 7-9 m straight behind hid the next lane beyond ~20-35 m (keepright-2/seerange).
+# off = body self-crop only (as before 04-15). Watch the first start for false objects beside / behind and CPU. Rollback: delete
+# the line (unset = the 04-15 keep box).
+export NERO_AIRY_RANGE_CROP=off            # side Airys: whole range (body self-crop only); unset/on = the 04-15 box -3.5..5.5 m
 # --- lczone_1202 (behavior_path_planner lane_change; QUEUE LCZONEDROP-1201, LCLEANCONT-1201; on top of lc2check_1201) ---
 # 29 Nov drive C #8 (the last U-turn home, middle -> left before U-turn 2123447) and Ahmed's held-lean bar ("holding the lean and only
 # going when the car behind shows a yield"; no in-and-out). (1) While the busy-lane early change waited, NERO_LC_BUSY_CLEAR's reader took
