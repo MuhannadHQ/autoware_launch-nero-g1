@@ -709,6 +709,7 @@ export NERO_FAIRY_MAX_RANGE=150.0           # top lidar driver: keep returns out
 # off = body self-crop only (as before 04-15). Watch the first start for false objects beside / behind and CPU. Rollback: delete
 # the line (unset = the 04-15 keep box).
 export NERO_AIRY_RANGE_CROP=off            # side Airys: whole range (body self-crop only); unset/on = the 04-15 box -3.5..5.5 m
+export NERO_AIRY_AZ_TRIM=1                 # airytrim_1210 (LIDARRANGE): side Airys: one azimuth trim per channel (sensor kit config/airy_az_trim.yaml, fitted against the top lidar's ground; the road the Airy sees 30 m ahead / behind was up to 33 cm off); needs airy_nebula_driver horiz_trim_centideg; unset = no trim
 # --- lczone_1202 (behavior_path_planner lane_change; QUEUE LCZONEDROP-1201, LCLEANCONT-1201; on top of lc2check_1201) ---
 # 29 Nov drive C #8 (the last U-turn home, middle -> left before U-turn 2123447) and Ahmed's held-lean bar ("holding the lean and only
 # going when the car behind shows a yield"; no in-and-out). (1) While the busy-lane early change waited, NERO_LC_BUSY_CLEAR's reader took
