@@ -922,3 +922,13 @@ export NERO_LC_LEAN_ANCHOR=1                               # lane_change (rearvi
 # Unset (and the QUEUE_PACE line back to 11 fields) = rearview_1213. Needs NERO_LC_TRAILING_LIKELY, NERO_LC_WAIT_STEADY=2, NERO_LC_SIGHT(_PEEK), NERO_LC_INCH_CLEAR above.
 export NERO_LC_INCH_FAR_LANE=2                             # lane_change (uqpass_1214): a car in the lane beyond the target lane (clear of it, no likely path into it) neither caps nor gives back the held lean
 export NERO_LC_LEADING_LIKELY=0.3                          # lane_change (uqpass_1214): a car ahead beyond the target lane pulling away counts only through a predicted path into the target lanes at >= 0.3
+# --- izpark_1213b (IZPARK, Ahmed 12-13: park in the Izdihar home spot like a human; from the north swing into the opposite lane
+# past the spot and back in; hazards while parking). Universe v0.44.2: 12 commits "Package izpark_1213b (n/12)" on uqpass_1214's
+# (scenario_selector, freespace_planner, behavior_path_planner, mission_planner). /work/ahmed/izpark/DELIVERY.md "1213b"; set run
+# /work/ahmed/repair/READY_TO_INSTALL.md. Needs the spot map (tools/parking/add_parking_spot.py) and, for the front indicators,
+# the drivers + bridge of the same package. Each switch unset = the car as before.
+export NERO_MISSION_PARK_APPROACH=8                        # mission_planner: a spot goal is reached from the lane with the SHORTER route (from the north: the far lane, no loop)
+export NERO_BPP_PARK_PAST=2.7,2.0,0.8,0                    # behavior_path_planner: lane driving to a spot ends PAST it, where one reverse fits
+export NERO_FREESPACE_ONE_MOVE=2.4,4.0,1.5,3.6,0,1,0.25    # freespace_planner: parking / pull-out = ONE move (straight + arc + straight, 3.6 km/h) before A*
+export NERO_FREESPACE_ONE_MOVE_CREEP=1.0,2.0,2.5             # freespace_planner: a move out of a spot creeps 2.5 m at 1 km/h only with something within 2 m beside it
+export NERO_PARK_SPOT_OFFLANE=1                            # scenario_selector / mission_planner / bpp: a point inside a registered spot is off the lanes (e72's lane 2185223 covers the spot)
