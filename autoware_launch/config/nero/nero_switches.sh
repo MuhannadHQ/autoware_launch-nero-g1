@@ -853,3 +853,7 @@ export NERO_SOA_EGO_ANCHOR=0.3,5.0                         # static_obstacle_avo
 export NERO_SOA_STOPPED_DEVIATING=3.0                      # static_obstacle_avoidance: a turned vehicle standing 3 s may be avoided
 export NERO_MISSION_DEADEND_START=3.0                      # mission_planner: route from a lane beside a dead-end start (within 3 m)
 export NERO_BPP_OFFROUTE_NEAR=1.5,45                       # behavior_path_planner: run the modules just outside the route lanelet
+# --- abortkeep_1209 (LCABORT-MRM; Ahmed 12-10 "upload the ready packages"; NeroStation /work/ahmed/mainlc DELIVERY.md section 7) ---
+# A lane-change abort keeps its own return path when that cycle's candidate search finds no lane-change path, instead of handing
+#   the controller the previous module's path ~1.9 m beside the robot (control_validator -> EMERGENCY_STOP). Rollback: delete the line.
+export NERO_LC_ABORT_KEEP=1                                # lane_change: an abort path stays the output while the abort runs
