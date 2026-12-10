@@ -1,0 +1,16 @@
+# Side Airy azimuth trims (NERO_AIRY_AZ_TRIM=1, lidarrange 2026-12-10). One value per channel (0..95), centidegrees, added by
+# airy_nebula_driver to the channel's horizontal angle from the sensor's own calibration packet (DIFOP). Fitted against the top lidar's
+# ground in the same 0.5 m cells on the 12-04 Al Abbas W drive cuts (4 cuts, 392 frames; /work/ahmed/lidarrange/research/airy on
+# NeroStation: airyground.py + airytrim_fit.py). Sign: the trim turns each point by -trim about the sensor's own z axis (airy_left
+# z = base_link +y, airy_right z = -y), so left trim = -(road pitch error), right trim = +(road pitch error).
+# source per channel: fit = its own ground points (>= 1000 points over >= 4 m), block = its 12-channel block's median, sensor = the
+# sensor's median. Channels 0-7 (the rim: the rings that reach the far road) and 76-95 had no ground inside the 04-15 keep box of
+# those recordings: refit them on a drive recorded with NERO_AIRY_RANGE_CROP=off. Refit after a sensor is moved or swapped.
+left:
+  # sensor median road pitch error +0.052 deg; sources: fit 69, block 24, sensor 3
+  trim_centideg: [-4, -4, -4, -4, -4, -11, -8, -4, -4, -2, -1, -4, -14, -11, -12, -16, -5, -3, -1, -6, 1, -1, 0, -4, -17, -18, -18, -23, -16, -16, -17, -20, -14, -16, -17, -21, -2, -2, -1, -7, 2, 1, 1, -5, 5, 3, 3, -6, -27, -30, -32, -37, -34, -37, -40, -53, -48, -43, -38, -46, 10, 10, 10, 2, 12, 12, 14, 6, 17, 15, 18, 15, -7, 27, 25, 21, 23, 23, 23, 23, 23, 23, 23, 23, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5]
+  source: [block, block, block, block, block, fit, fit, block, fit, fit, fit, block, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, block, block, block, block, block, block, block, block, sensor, sensor, sensor, block, block, block, block, block, block, block, block, block]
+right:
+  # sensor median road pitch error -0.334 deg; sources: fit 68, block 25, sensor 3
+  trim_centideg: [-25, -25, -25, -25, -25, -25, -25, -25, -28, -26, -24, -24, -43, -41, -39, -39, -36, -36, -36, -38, -33, -34, -34, -36, -37, -36, -35, -36, -34, -34, -35, -36, -31, -32, -32, -34, -30, -31, -31, -34, -29, -30, -31, -33, -29, -32, -33, -36, -36, -41, -43, -46, -45, -50, -53, -58, -58, -54, -48, -52, -11, -14, -16, -18, -10, -13, -12, -15, -8, -13, -12, -12, -9, 24, 20, 18, 19, 19, 19, 19, 19, 19, 19, 19, -33, -33, -33, -33, -33, -33, -33, -33, -33, -33, -33, -33]
+  source: [block, block, block, block, block, block, block, block, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, fit, block, block, block, block, block, block, block, block, sensor, sensor, sensor, block, block, block, block, block, block, block, block, block]

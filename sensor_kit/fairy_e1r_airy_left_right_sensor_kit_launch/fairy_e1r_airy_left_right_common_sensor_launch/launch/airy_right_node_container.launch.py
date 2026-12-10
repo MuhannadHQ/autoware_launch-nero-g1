@@ -15,6 +15,8 @@ CropBox geometry is loaded from the shared config/crop_box_filter_self.param.yam
 
 import os
 
+import yaml
+
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
@@ -40,6 +42,32 @@ def _airy_crop_file(side: str) -> str:
     if value not in ("", "on", "1", "true"):
         print(f"[airy_{side}_node_container] NERO_AIRY_RANGE_CROP='{value}' is not on/off: the 04-15 keep box")
     return f"crop_box_filter_self_{side}.param.yaml"
+
+
+# [nero 2026-12-10 lidarrange, Ahmed: "the airy pattern is circular and doesnt line up well with the fairy"] The Airy spins about a
+# SIDEWAYS axis, so an angle error about that axis tilts the road it sees ahead / behind by angle x distance (on the top lidar, spinning
+# about a vertical axis, the same error only moves points sideways). Measured on the 12-04 drive against the top lidar's ground in the
+# same cells: right Airy -0.32 deg, left +0.14 deg, and blocks of 12 channels each at its own angle (-0.6..+0.6 deg; the sensors' own
+# calibration, not the decoder) = up to +33 cm at 30 m, where the ground filter calls > 0.20 m an obstacle. NERO_AIRY_AZ_TRIM=1 hands
+# the driver one azimuth trim per channel (config/airy_az_trim.yaml, centidegrees added to the sensor's own horizontal angle; held-out
+# drives: <= 5 cm at 30 m). Any other value = a file name in config/. Unset / 0 = no trim (the car). Refit after a sensor is moved or swapped.
+def _airy_az_trim(side: str):
+    value = os.environ.get("NERO_AIRY_AZ_TRIM", "").strip()
+    if value.lower() in ("", "0", "off", "false"):
+        return None
+    fname = "airy_az_trim.yaml" if value.lower() in ("1", "on", "true") else value
+    path = os.path.join(get_package_share_directory("fairy_e1r_airy_left_right_common_sensor_launch"), "config", fname)
+    try:
+        with open(path) as f:
+            trim = [int(v) for v in yaml.safe_load(f)[side]["trim_centideg"]]
+    except Exception as e:  # noqa: BLE001
+        print(f"[airy_{side}_node_container] NERO_AIRY_AZ_TRIM='{value}': cannot read {path} ({e}): no trim")
+        return None
+    if len(trim) != 96 or max(abs(v) for v in trim) > 200:
+        print(f"[airy_{side}_node_container] NERO_AIRY_AZ_TRIM: {path} needs 96 values within +-200 centideg: no trim")
+        return None
+    print(f"[airy_{side}_node_container] NERO_AIRY_AZ_TRIM: {fname} ({min(trim)}..{max(trim)} centideg)")
+    return trim
 
 
 # [nero 2026-11-06 AEBD2, aebdust_1106] The dust cloud in front of the bumper is also seen by the side Airys (11-04 14:46:32 /
@@ -123,6 +151,9 @@ def launch_setup(context, *args, **kwargs):
         "receive_buffer_size": recv_buf,
         "cut_angle": float(LaunchConfiguration("cut_angle").perform(context)),
     }
+    az_trim = _airy_az_trim("right")
+    if az_trim is not None:
+        driver_params["horiz_trim_centideg"] = az_trim
 
     node_ns = namespace if namespace else None
 
