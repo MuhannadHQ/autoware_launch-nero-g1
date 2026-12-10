@@ -842,3 +842,14 @@ export NERO_LC_ABORT_CLOSER=2.5,0.1,2.0,6.0,0.5,2.0,1.0,6.0,4.0,1.0             
 # qpace_1209 (S5QUEUE): within 120 m of the terminal a waiting route change paces beside a slow moving target-lane queue (slot
 #   ride / drop back, a speed cap only) and refuses its own approval beside the queue; never loosens a check or a brake.
 export NERO_LC_QUEUE_PACE=120,1.0,0.5,0.8,12,1,5.0,0.3,1.0,0.8,0.3  # lane_change: pace into a crawling U-turn queue
+# --- hopass_1209 (HOPASS-1209; Ahmed 12-10 "upload the ready packages"; NeroStation /work/ahmed/hopass DELIVERY.md;
+# universe v0.44.2: static avoidance + mission_planner + behavior_path_planner) ---
+# Autonomous pressed after a person drove part-way round a parked car, or a little into the opposite lane, carries on from where
+#   the car is: static avoidance seeds its shift from the car's real offset; a vehicle turned off the lane that has stood 3 s goes
+#   to the stopped-vehicle rules; a route may start from a lane beside a dead-end strip; the modules run on a lane the car is just
+#   outside of (<= 1.5 m, 45 deg). Relies on NERO_BPP_OFFROUTE_START, NERO_SP_HEADING_JOIN, NERO_SP_JOIN_FROM_ROBOT (above).
+#   DEADEND_START relies on OFFROUTE_NEAR: set or unset those two together. Rollback: delete these four lines (unset = as before).
+export NERO_SOA_EGO_ANCHOR=0.3,5.0                         # static_obstacle_avoidance: a person's pass carries on from the car's offset
+export NERO_SOA_STOPPED_DEVIATING=3.0                      # static_obstacle_avoidance: a turned vehicle standing 3 s may be avoided
+export NERO_MISSION_DEADEND_START=3.0                      # mission_planner: route from a lane beside a dead-end start (within 3 m)
+export NERO_BPP_OFFROUTE_NEAR=1.5,45                       # behavior_path_planner: run the modules just outside the route lanelet
