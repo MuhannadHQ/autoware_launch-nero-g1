@@ -698,7 +698,10 @@ export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting l
 # (seerange 2026-12-01). Raw capture on the car 12-02: the top lidar returns out to 148 m (526 returns/sweep beyond 60 m, 0.9 %);
 # the side lidars never beyond 52 m (their 60 m is right). 80 m = CenterPoint's reach (+-76.8 m) + margin; the validator now checks
 # boxes out to 80 m (was 70). Rollback: delete the line (unset = 60 m as before).
-export NERO_FAIRY_MAX_RANGE=80.0            # top lidar driver: keep returns out to 80 m (was the side lidar's 60 m); 60..150 accepted
+# 2026-12-10 (Ahmed: "release the range limitations on the fairy and airys"): 80 -> 150 m, the Fairy's own limit (RoboSense
+# rs_driver) and the most the driver accepts. Returns past 80 m reach only the far ground / obstacle segmentation (its crop is
+# x -100..150, |y| <= 70); CenterPoint stays at +-76.8 m and the validator at 80 m. Rollback: set 80.0 again.
+export NERO_FAIRY_MAX_RANGE=150.0           # top lidar driver: keep returns out to 150 m (the Fairy's own limit); 60..150 accepted
 # --- side-lidar range (2026-12-09, mac/app-e3; Ahmed: "why are we cutting the lidar views also when the vehicle leans it should
 # have a clear view of the lane" + "we will use it without this cropping") ---
 # Since 2026-04-15 (2448867, "false detection issue") each side Airy kept only x -3.5..5.5 m, 0.55..5.5 m out, so behind the robot
