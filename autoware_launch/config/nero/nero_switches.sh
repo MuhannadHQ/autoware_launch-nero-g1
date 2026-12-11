@@ -345,6 +345,12 @@ export NERO_LC_COMMIT_ROUTE=1,1,1       # lane change: commit zone from where eg
 export NERO_LC_IDS_CURRENT_FIRST=1      # lane change: lane-changing points carry {current, target}: the target lane's speed bumps / stop lines / crosswalks / lights stay visible to the velocity planner during the change
 export NERO_MBP_REF_TRIM=1              # map_based_prediction: no copies of cached reference paths, each cut to what the predicted path reaches (identical output)
 export NERO_MBP_LANELET_FAST=1          # map_based_prediction: current-lanelet search without per-segment / per-candidate allocations (identical output)
+# jetson-eff 2026-12-12 (12-10 19:40 MRM EMERGENCY_STOP x2: map_based_prediction 94-242 ms among parked cars at 74110/42226, lanelets
+# e72). lanelet2's nearest-lanelet query asks the R-tree for all 4533 lanelets (no pruning); where its node boxes overlap one query
+# costs ms. The grid gives the same 10 nearest with the same distances; ties that can reach the result are proven harmless or use the
+# lanelet2 query. Needs NERO_MBP_LANELET_FAST=1. Orin replay of 12-10 outbound (car build vs this): 0 of 8837 frames differ;
+# mean 21.6 -> 4.2 ms, p95 91.5 -> 8.0, max 173 -> 16; window 19:38:30-19:42:30 p95 132 -> 5.2 ms. Rollback: comment it out.
+export NERO_MBP_NEAREST_GRID=1          # map_based_prediction: nearest lanelets from a grid instead of lanelet2's whole-tree R-tree query (identical output)
 
 # --- sidegap_1125 (people passed at 0.27-0.33 m; 1.4 m/s past parked cars on the own kerb that face the robot; late truck nose) ---
 # With the obstacle_slow_down.param.yaml rows of this package (pedestrian / bicycle, car / truck static 1.0 m/s at <= 0.4 m) and
