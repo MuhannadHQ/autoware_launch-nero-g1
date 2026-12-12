@@ -874,3 +874,13 @@ export NERO_BPP_OFFROUTE_NEAR=1.5,45                       # behavior_path_plann
 # A lane-change abort keeps its own return path when that cycle's candidate search finds no lane-change path, instead of handing
 #   the controller the previous module's path ~1.9 m beside the robot (control_validator -> EMERGENCY_STOP). Rollback: delete the line.
 export NERO_LC_ABORT_KEEP=1                                # lane_change: an abort path stays the output while the abort runs
+# --- diffusion planner LISTEN (Ahmed 12-12 "install what needed on the jetson"; nerostation/diffusion-planner + dgx/dp-train) ---
+# Starts the diffusion planner (universe planning/autoware_diffusion_planner, the 0.44.2 backport of upstream e67f89328) as its
+#   own process beside the stack (launch/components/tier4_planning_component.launch.xml). It only listens: it publishes under
+#   /diffusion_planner/* and nothing in planning or control reads it, so the car drives exactly as before. Model c17_v51ns, fp16 +
+#   CUDA graph, 10 steps (config/planning/scenario_planning/lane_driving/diffusion_planner/diffusion_planner.param.yaml; files in
+#   ~/autoware_data/ml_models/diffusion_planner/c17_v51ns, engines built there once). Not safe to drive: it pulls out round a
+#   braking lead into a live lane in the sim. Orin cost beside perception: cycle p95 ~80-96 ms, 0.2-0.3 of a core, ~2.3 GB,
+#   +6 W, CenterPoint p50 +13-15 ms (45 -> 58-60 ms under CPU load). Only `listen` is wired; drive is not.
+# Rollback: comment the line out (unset = no node, the graph as before), restart Autoware.
+export NERO_DIFFUSION_PLANNER=listen                       # diffusion planner: listen only, own topics /diffusion_planner/*

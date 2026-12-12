@@ -106,4 +106,29 @@
     <!-- planning validator -->
     <arg name="planning_validator_param_path" value="$(var common_config_path)/planning_validator/planning_validator.param.yaml"/>
   </include>
+
+  <!-- NERO_DIFFUSION_PLANNER (config/nero/nero_switches.sh). listen = the diffusion planner (universe
+       planning/autoware_diffusion_planner) as its own process beside the stack: it reads odometry, acceleration, route,
+       tracked objects, the map, traffic signals and turn lamps, and publishes only under /diffusion_planner/*.
+       Nothing in planning or control subscribes to it. Any other value or unset = no node, the graph as before. -->
+  <group if="$(eval &quot;'$(env NERO_DIFFUSION_PLANNER off)' == 'listen'&quot;)">
+    <push-ros-namespace namespace="diffusion_planner"/>
+    <include file="$(find-pkg-share autoware_diffusion_planner)/launch/diffusion_planner.launch.xml">
+      <arg name="diffusion_planner_param_path" value="$(find-pkg-share autoware_launch)/config/planning/scenario_planning/lane_driving/diffusion_planner/diffusion_planner.param.yaml"/>
+      <arg name="data_path" value="$(env HOME)/autoware_data/ml_models"/>
+      <arg name="vehicle_info_param_path" value="$(find-pkg-share $(var vehicle_model)_description)/config/vehicle_info.param.yaml"/>
+      <arg name="input_odometry" value="/localization/kinematic_state"/>
+      <arg name="input_acceleration" value="/localization/acceleration"/>
+      <arg name="input_route" value="/planning/mission_planning/route"/>
+      <arg name="input_traffic_signals" value="/perception/traffic_light_recognition/traffic_signals"/>
+      <arg name="input_tracked_objects" value="/perception/object_recognition/tracking/objects"/>
+      <arg name="input_vector_map" value="/map/vector_map"/>
+      <arg name="input_turn_indicators" value="/vehicle/status/turn_indicators_status"/>
+      <arg name="output_trajectory" value="/diffusion_planner/trajectory"/>
+      <arg name="output_trajectories" value="/diffusion_planner/trajectories"/>
+      <arg name="output_predicted_objects" value="/diffusion_planner/predicted_objects"/>
+      <arg name="output_turn_indicators" value="/diffusion_planner/turn_indicators"/>
+      <arg name="debug/output_traffic_signal" value="/diffusion_planner/debug/traffic_signal"/>
+    </include>
+  </group>
 </launch>
