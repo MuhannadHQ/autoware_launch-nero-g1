@@ -238,6 +238,13 @@ export NERO_LC_R79_REAR=1.0,2.0,1.0,1 NERO_LC_R79_SHIELD=1.0 NERO_LC_HOLD_COMMIT
 # Rollback: comment these lines out (unset = launched as before)
 export NERO_PROCESSING_TIME_CHECKER=0 NERO_PLANNING_EVALUATOR=0
 
+# jetson-eff 2026-12-12: /sensing/time_health (drivers nero_time_health, started by the sensor kit's sensing.launch.xml) with
+# the bridge's lean executor pattern: no parameter services, no default QoS event handlers, wait set kept, plain calls. Same
+# callbacks, same order, same outputs (19 statuses / *_valid flags identical 4 of 4 runs). Orin bench at car rates: 11.0 -> 2.2 %
+# of one core. Needs the drivers commit "perf(nero_time_health): NERO_TIME_HEALTH_LEAN"; without it the variable is ignored.
+# Rollback: comment it out (unset = rclpy.spin as before).
+export NERO_TIME_HEALTH_LEAN=1
+
 # mainlane_1111u (2026-11-11): upstream planning fixes ported behind switches (needs mainlane_1111)
 export NERO_LC_FIX_10866=1 NERO_LC_FIX_11342=1 NERO_LC_FIX_11360=1 NERO_LC_FIX_12039=1 NERO_LC_FIX_13566=1
 export NERO_SOA_FIX_10669=1 NERO_SOA_FIX_10890=1 NERO_SOA_FIX_11106=1 NERO_SOA_FIX_11302=1 NERO_SOA_FIX_13008=1 NERO_ABLC_FIX_10669=1
