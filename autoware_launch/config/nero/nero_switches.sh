@@ -909,3 +909,10 @@ export NERO_MISSION_LC_ROOM=300,100                        # mission_planner (rc
 export NERO_LC_KEEP_RIGHT_NEEDED=1                         # lane_change (rcroute_1213 D): a right change the route needs is not a keep-right change
 export NERO_LC_GIVEUP_FRESH=3.0,0.6                        # lane_change (rcroute_1213 F): no give-up before the change's target lane has been checked (<= 3 s; room to stop at 0.6 m/s2 + 1 s)
 # export NERO_LC_BUSY_ARM=1                                # lane_change (rcroute_1213 E): BUILT, OFF (cost gate: BPP p95 +3.2 ms on trip_home_nc_life after it arms)
+# --- rearview_1213 (lcperfect RC-REARVIEW, 12-09: 9 of 24 give-ups were "the target lane behind is not seen far enough", the lane hidden
+# by the robot's own follower). Universe v0.44.2: 5 lane_change commits "Package rearview_1213 (n/5)" on rcroute_1213's.
+# /work/ahmed/lcperfect/package/rearview_1213 (DEPLOY_CHECKLIST.md, evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md.
+# Unset = the car / rcroute_1213. Shapes the car's existing NERO_LC_SIGHT / NERO_LC_SIGHT_PEEK=0.4 / NERO_LC_WAIT_STEADY lean.
+export NERO_LC_LEAN_ANCHOR=1                               # lane_change (rearview_1213): the held lean / peek is one ramp anchored where it was taken (reaches 0.8-1.1 m while rolling)
+# export NERO_LC_SIGHT_PEEK_BEHIND=1                       # lane_change (rearview_1213 B3): BUILT, OFF (a follower on the route lanelet before counts as own; never exercised)
+# export NERO_LC_SIGHT_PEEK_ROOM=8,8                       # lane_change (rearview_1213 B1): BUILT, OFF (waiting stop 8 m earlier while hidden; acted only far out)
