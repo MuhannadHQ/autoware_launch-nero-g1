@@ -87,7 +87,10 @@ export NERO_KEEP_RIGHT_LANES=60,40
 # drift to 0.25 m inside the line, then one crossing). Fields 5-11: src 1 (meter), margin 2 m, v_min 4.5 m/s, lean 3 s, gap 3 s,
 # steady 1 s, request margin 2 m. NERO_LC_REAR_METER: free max 5, occupied min 65, grid age 0.4 s, range 60 m, cell 2 m, edge 0.25 m,
 # markers 0. Rollback: export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30 (= the fixed 40 m, bit for bit) and delete NERO_LC_REAR_METER.
-export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30,1,2,4.5,3,3,1,2
+# kruturn_1210 (12-13): 12th field 1 = no keep-right request / lean whose crossing cannot fit before the next junction (gentle
+#   cancel Dd). krview_1210 (12-13): 13th field 0.5 = a held lean is given back for a rear-view block only after 0.5 s summed.
+#   Rollback: drop field 13 (krview) / fields 12-13 (both) = the 11-field line before.
+export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30,1,2,4.5,3,3,1,2,1,0.5
 export NERO_LC_REAR_METER=5,65,0.4,60,2,0.25,0
 # [nero 2026-10-24] parking in the registered spot (package parking_1024): Autoware's Parking scenario
 # [nero 2026-10-24] (freespace planner); every line below acts only while Autoware parks
@@ -884,3 +887,17 @@ export NERO_LC_ABORT_KEEP=1                                # lane_change: an abo
 #   +6 W, CenterPoint p50 +13-15 ms (45 -> 58-60 ms under CPU load). Only `listen` is wired; drive is not.
 # Rollback: comment the line out (unset = no node, the graph as before), restart Autoware.
 export NERO_DIFFUSION_PLANNER=listen                       # diffusion planner: listen only, own topics /diffusion_planner/*
+# --- the nine READY packages of 12-13 (Ahmed 12-13 "yes install all nine once the set run passes"; set run on NeroStation by
+# nerostation/lcperfect-1). Lane change: /work/ahmed/mainlc/DELIVERY.md sections 6, 8, 10-13 + ixyield lc_window_tail_1213;
+# prediction + intersection: /work/ahmed/vehicle-enhancement/ixyield/package (SET.md). Each switch unset = the car as before.
+export NERO_LC_KR_UTURN=1,45,20,1                          # lane_change (kruturn_1210): keep right straight after a U-turn, lamp first at the exit
+export NERO_LC_NEXT_LANE_SLOW=4.0,0.5                      # lane_change (s5b_1210): a slow queue car hugging the line from the next lane is not a target-lane car
+export NERO_LC_SIGHT_PEEK=0.4                              # lane_change (s5b_1210): the held lean may peek 0.4 m past the robot's own follower
+export NERO_LC_YIELD_LIKELY=0.3                            # lane_change (h6_1210): yield holds judge only the safety check's trailing set
+export NERO_LC_GIVEUP_COUNTING=3.0                         # lane_change (h6_1210): no give-up (max 3 s) while the gap behind is opening
+export NERO_LC_GIVEUP_APEX=20,1.0                          # lane_change (c2_1210): the give-up's 3 m/s gate is waived within 20 m of a turn exit
+export NERO_LC_GIVEUP_REST_LANE=3.0                        # lane_change (c2_1210): the 20 s rest after a give-up holds that lane only
+export NERO_LC_SHORT_WINDOW_VMIN=1.4                       # lane_change (d_1211): two changes due in a too-short window are planned at 1.4 m/s
+export NERO_LC_WINDOW_TAIL=1                               # lane_change (lc_window_tail_1213): the short window starts at the changes still due
+export NERO_MBP_TURN_COMMIT=4.0,5,0.1,3,10,2,0,0.5         # map_based_prediction (mbp_turn_commit_1213): a slow car steering into a turn keeps only turn paths
+export NERO_IX_SLIVER=0.5,0.3,1                            # intersection (ix_sliver_1213): no hold for cars in a lane that conflicts only by a map sliver
