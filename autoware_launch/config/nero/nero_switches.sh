@@ -901,3 +901,11 @@ export NERO_LC_SHORT_WINDOW_VMIN=1.4                       # lane_change (d_1211
 export NERO_LC_WINDOW_TAIL=1                               # lane_change (lc_window_tail_1213): the short window starts at the changes still due
 export NERO_MBP_TURN_COMMIT=4.0,5,0.1,3,10,2,0,0.5         # map_based_prediction (mbp_turn_commit_1213): a slow car steering into a turn keeps only turn paths
 export NERO_IX_SLIVER=0.5,0.3,1                            # intersection (ix_sliver_1213): no hold for cars in a lane that conflicts only by a map sliver
+# --- rcroute_1213 (lcperfect RC-ROUTE, 12-09: 24 lane-change give-ups, 16 re-route loops). Universe v0.44.2: 5 commits
+# "Package rcroute_1213 (n/5)" (mission_planner + lane_change). /work/ahmed/lcperfect/package/rcroute_1213 (DEPLOY_CHECKLIST.md,
+# evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md. Each switch unset = the car as before. Needs NERO_LC_BUSY_HOLD=10,
+# NERO_LC_COMMIT_ZONE=80,50,150 and NERO_LC_KEEP_RIGHT_GATE (first field 120) above.
+export NERO_MISSION_LC_ROOM=300,100                        # mission_planner (rcroute_1213 A): price a lane change by its room (10 + 300 x 2^(-room/100) m)
+export NERO_LC_KEEP_RIGHT_NEEDED=1                         # lane_change (rcroute_1213 D): a right change the route needs is not a keep-right change
+export NERO_LC_GIVEUP_FRESH=3.0,0.6                        # lane_change (rcroute_1213 F): no give-up before the change's target lane has been checked (<= 3 s; room to stop at 0.6 m/s2 + 1 s)
+# export NERO_LC_BUSY_ARM=1                                # lane_change (rcroute_1213 E): BUILT, OFF (cost gate: BPP p95 +3.2 ms on trip_home_nc_life after it arms)
