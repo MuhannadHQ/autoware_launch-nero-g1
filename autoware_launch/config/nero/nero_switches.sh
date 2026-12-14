@@ -309,6 +309,12 @@ export NERO_ABLC_MOVER=0.5
 # first detected as a 'bicycle', kept losing its own track and was shown as a 2.1 x 0.9 m 'CAR' with a new id (TRKCUT). Whole trip F7: vehicle re-births 29 -> 26,
 # standing time unchanged. Start and check: launch.log `[NERO_MOT_BIKE_NO_ABSORB] on` the first time two tracks overlap. Rollback: comment the line out.
 export NERO_MOT_BIKE_NO_ABSORB=2.0
+# frontmiss_vru_1214 (frontmiss M0 EMERGENCY, capture 1797263340-7, 12-14 18:48:51: a standing car with its door open lost its body object; the
+# door, published as a PEDESTRIAN, removed the body's UNKNOWN in the merger and absorbed its track in the tracker). Universe "fix(perception): a small road
+# user never removes a much larger UNKNOWN" (object_merger + multi_object_tracker). /work/ahmed/frontmiss/delivery/DELIVERY.md; set run
+# /work/ahmed/repair/READY_TO_INSTALL.md. Start and check: launch.log `[NERO_MERGER] vru_unknown_ratio=on ratio=2.000`. Rollback: comment the lines out.
+export NERO_MERGER_VRU_UNKNOWN_RATIO=2.0   # frontmiss_vru: perception object_association_merger remove_overlapped_unknown_objects: a PEDESTRIAN / BICYCLE / MOTORCYCLE is no reason to remove an UNKNOWN whose footprint is > 2.0x its own (also in the NERO_MERGER_UNKNOWN_HULL test). 12-14 18:48:51 the open door of a standing car (PED) removed the car's body. Rollback: comment the line out
+export NERO_MOT_VRU_NO_ABSORB_UNKNOWN=2.0  # frontmiss_vru: perception multi_object_tracker overlap prune: a pedestrian / bicycle / motorcycle track never absorbs an UNKNOWN track > 2.0x its extent. Rollback: comment the line out
 # heightkeep_1117 (10amimprovement 11-17; universe "feat(multi_object_tracker): a cluster update keeps a vehicle's full-box height"): a cluster /
 # detection_by_tracker update may lower a vehicle track's height only down to 0.9 x its last full-box height. The obstacle cloud is cut 1.3 m above the road,
 # so cluster refits are ~1 m tall and pulled parked cars' tracks to the 1.0 m clamp; the next full box of the same car then failed the 3D overlap check and
