@@ -913,7 +913,7 @@ export NERO_IX_SLIVER=0.5,0.3,1                            # intersection (ix_sl
 export NERO_MISSION_LC_ROOM=300,100                        # mission_planner (rcroute_1213 A): price a lane change by its room (10 + 300 x 2^(-room/100) m)
 export NERO_LC_KEEP_RIGHT_NEEDED=1                         # lane_change (rcroute_1213 D): a right change the route needs is not a keep-right change
 export NERO_LC_GIVEUP_FRESH=3.0,0.6                        # lane_change (rcroute_1213 F): no give-up before the change's target lane has been checked (<= 3 s; room to stop at 0.6 m/s2 + 1 s)
-# export NERO_LC_BUSY_ARM=1                                # lane_change (rcroute_1213 E): BUILT, OFF (cost gate: BPP p95 +3.2 ms on trip_home_nc_life after it arms)
+# NERO_LC_BUSY_ARM (rcroute_1213 E): BUILT here OFF; switched on by busyarm_1214 at the end of this file
 # --- rearview_1213 (lcperfect RC-REARVIEW, 12-09: 9 of 24 give-ups were "the target lane behind is not seen far enough", the lane hidden
 # by the robot's own follower). Universe v0.44.2: 5 lane_change commits "Package rearview_1213 (n/5)" on rcroute_1213's.
 # /work/ahmed/lcperfect/package/rearview_1213 (DEPLOY_CHECKLIST.md, evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md.
@@ -999,3 +999,10 @@ export NERO_LC_GIVEUP_DEADEND=1             # (already in the car's code, lclate
 export NERO_MISSION_LEG_ON_LANE=1   # mission_planner: the two-leg re-route's second leg is set only once ego is on its first-leg
                                     # section and >= max(3.0 m, 0.6 s x speed) along its lanelet (2nd/3rd fields; dropped on the
                                     # first leg's last section); the 8 m straight-line test stays when the waypoint lies on no section
+# --- busyarm_1214 (lcperfect RC-ROUTE C2 left, 12-09 G08-G11: lefts before U-turns given up on a busy Al-Hussain, then +1.1-3.2 km
+# loops). No build: the code is rcroute_1213's universe commit 580c7bf0cb (above, OFF until now). /work/ahmed/lcperfect/package/busyarm_1214;
+# set run /work/ahmed/repair/READY_TO_INSTALL.md. Needs NERO_LC_COMMIT_ZONE 3rd field and NERO_LC_BUSY_HOLD > 0 (above). Unset = the car.
+export NERO_LC_BUSY_ARM=1                   # a busy target lane seen up to max(v_ego, 2 m/s) x NERO_LC_BUSY_HOLD s of travel BEFORE the busy commit
+                                            # zone (NERO_LC_COMMIT_ZONE 3rd field) arms the busy hold too, so a platoon gap at the zone's edge
+                                            # no longer drops the zone back to the base 180 m (the change is then asked inside the busy zone at
+                                            # the first gap, the car's own rule, instead of into the next platoon near the lane end)
