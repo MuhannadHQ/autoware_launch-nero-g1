@@ -993,3 +993,9 @@ export NERO_LC_HOLDER_SETTLE=0.2,0.4,2.0,1,3.0  # a moving car behind in the tar
 export NERO_LC_GIVEUP_DEADEND=1             # (already in the car's code, lclate 11-30, OFF until now) no give-up into a lane with no route to the goal:
                                             # the change waits with its lamp and its waiting stop instead of dropping both for 3 s
 # NERO_LC_ABORT_NOW (in the code) stays unset: it never acted in the hover cases (the safety return no longer fitted when it would have).
+# --- legfix_1214 (lcperfect LEGMRM-1214: a give-up re-route's second leg waits until the robot is settled on its first-leg lanelet; before,
+# it could be set behind the robot -> "forward length is not enough" -> EMERGENCY_STOP). Universe v0.44.2: 2 mission_planner commits
+# "Package legfix_1214 (n/2)". /work/ahmed/lcperfect/package/legfix_1214; set run /work/ahmed/repair/READY_TO_INSTALL.md. Unset = the car.
+export NERO_MISSION_LEG_ON_LANE=1   # mission_planner: the two-leg re-route's second leg is set only once ego is on its first-leg
+                                    # section and >= max(3.0 m, 0.6 s x speed) along its lanelet (2nd/3rd fields; dropped on the
+                                    # first leg's last section); the 8 m straight-line test stays when the waypoint lies on no section
