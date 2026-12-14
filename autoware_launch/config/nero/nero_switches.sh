@@ -1012,3 +1012,7 @@ export NERO_LC_BUSY_ARM=1                   # a busy target lane seen up to max(
                                             # zone (NERO_LC_COMMIT_ZONE 3rd field) arms the busy hold too, so a platoon gap at the zone's edge
                                             # no longer drops the zone back to the base 180 m (the change is then asked inside the busy zone at
                                             # the first gap, the car's own rule, instead of into the next platoon near the lane end)
+
+# mainpass_d1 (dgx/mainpass 2026-12-15, captures-1214pm row M2; universe ed908f898 / 683e6b3d5 + debug 6d533a4cc). Each switch unset = the car as before.
+export NERO_SOA_SIDE_FIT=2.8                               # static_obstacle_avoidance: #11 12-14 16:57:21 "bad": a side wait (a car pacing in the next lane) keeps its stop no nearer its target than where a shift begun at 2.8 m/s still fits (the field crawled to the module's own stop line, the 0.49 m shift no longer fitted: INSUFFICIENT_LONGITUDINAL_DISTANCE, dead stop at 6.7 m, takeover)
+export NERO_LC_ABORT_RESUME=1.0,1.0,1.0                    # lane_change: #15 12-14 17:01:36 "dumb": an abort of a route change ends (Cancel, as NERO_LC_ABORT_ROOM's stalled abort) once it has run >= 1.0 s, the change found during it has been approvable (safety check + every NERO hold) for 1.0 s, and the robot is within 1.0 m of its lane's centre; the new change then waits for its own approval
