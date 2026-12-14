@@ -977,3 +977,19 @@ export NERO_LC_LEAN_STAY=0.15,0.25          # a change found unsafe while the ro
 # Rollback: delete these two lines = lcmust_1216 as before (no rebuild).
 export NERO_LC_GRADUAL_LIKELY=0.3           # the robot's own follower no longer counts as a car in the target lane, so the gentle shapes are tried (each still passes the full safety check)
 export NERO_LC_STEEP_WAIT=14,60             # where a junction leaves room only for a change steeper than 14 deg and the lane goes on >= 60 m after it, the change is made after the junction
+
+# --- r79free_1214 (lcperfect UTURNSLOW-1210 + HOVERCUT-1214: a slow target-lane car behind with free road ahead of it is judged
+# by R79 on an assumed speed-up; a holder behind that is still slowing holds the approval until its low is in, a turn back up is measured at once).
+# Universe v0.44.2: 8 lane_change commits "Package r79free_1214 (n/8)" on izpark_1213b's. /work/ahmed/lcperfect/package/r79free_1214
+# (DEPLOY_CHECKLIST.md, evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md. Unset = the car. Needs NERO_LC_REAR_ACCEL (0.8) and
+# NERO_LC_APPROVE_CHECK with its 5th field above.
+export NERO_LC_R79_FREE=5.0,30,0.5          # before the approval, a target-lane car behind at 1.0..5.0 m/s heading along the lane with nothing within 30 m
+                                            # ahead of it is judged by R79's S_crit on a 0.5 m/s2 speed-up (third field required)
+export NERO_LC_HOLDER_RISE=0.5,0.8,0.25     # a car R79 holds as a holder that rose >= 0.5 m/s from its 1-s low at >= 0.8 m/s2 over >= 0.25 s is measured
+                                            # speeding up at once (~0.35 s after its low instead of ~0.7 s)
+export NERO_LC_HOLDER_SETTLE=0.2,0.4,2.0,1,3.0  # a moving car behind in the target lane within max(10 m, 3.0 s x its speed) still slowing (>= 0.2 m/s in
+                                                # 0.4 s) holds the approval until its low is in (<= 2.0 s per slowing); then the uptick hold /
+                                                # HOLDER_RISE judge a turn-up. The 5th field (3.0) is required: without it the hold reaches 40 m (v7)
+export NERO_LC_GIVEUP_DEADEND=1             # (already in the car's code, lclate 11-30, OFF until now) no give-up into a lane with no route to the goal:
+                                            # the change waits with its lamp and its waiting stop instead of dropping both for 3 s
+# NERO_LC_ABORT_NOW (in the code) stays unset: it never acted in the hover cases (the safety return no longer fitted when it would have).
