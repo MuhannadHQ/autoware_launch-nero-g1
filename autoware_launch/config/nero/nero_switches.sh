@@ -861,7 +861,7 @@ export NERO_SOA_ROUTE_LC_SIDE=1                            # static_obstacle_avo
 export NERO_LC_ABORT_CLOSER=2.5,0.1,2.0,6.0,0.5,2.0,1.0,6.0,4.0,1.0             # lane_change: abort + firm return for a fast closer from behind
 # qpace_1209 (S5QUEUE): within 120 m of the terminal a waiting route change paces beside a slow moving target-lane queue (slot
 #   ride / drop back, a speed cap only) and refuses its own approval beside the queue; never loosens a check or a brake.
-export NERO_LC_QUEUE_PACE=120,1.0,0.5,0.8,12,1,5.0,0.3,1.0,0.8,0.3  # lane_change: pace into a crawling U-turn queue
+export NERO_LC_QUEUE_PACE=120,1.0,0.5,0.8,12,1,5.0,0.3,1.0,0.8,0.3,15  # lane_change: pace into a crawling U-turn queue; 12th = PASS_UP s (uqpass_1214: drive past a standing yielder with >= 13 m open ahead of it to the slot it holds)
 # --- hopass_1209 (HOPASS-1209; Ahmed 12-10 "upload the ready packages"; NeroStation /work/ahmed/hopass DELIVERY.md;
 # universe v0.44.2: static avoidance + mission_planner + behavior_path_planner) ---
 # Autonomous pressed after a person drove part-way round a parked car, or a little into the opposite lane, carries on from where
@@ -916,3 +916,9 @@ export NERO_LC_GIVEUP_FRESH=3.0,0.6                        # lane_change (rcrout
 export NERO_LC_LEAN_ANCHOR=1                               # lane_change (rearview_1213): the held lean / peek is one ramp anchored where it was taken (reaches 0.8-1.1 m while rolling)
 # export NERO_LC_SIGHT_PEEK_BEHIND=1                       # lane_change (rearview_1213 B3): BUILT, OFF (a follower on the route lanelet before counts as own; never exercised)
 # export NERO_LC_SIGHT_PEEK_ROOM=8,8                       # lane_change (rearview_1213 B1): BUILT, OFF (waiting stop 8 m earlier while hidden; acted only far out)
+# --- uqpass_1214 (lcperfect TASK-11, the 1212 m stall before U-turn 2123447 on trip_home_grid: the R -> M change before the U-turn, and
+# PASS_UP + PU_SLOT for a courteous U-turn queue). Universe v0.44.2: 7 lane_change commits "Package uqpass_1214 (n/7)" on rearview_1213's.
+# /work/ahmed/lcperfect/package/uqpass_1214; set run /work/ahmed/repair/READY_TO_INSTALL.md. Also: NERO_LC_QUEUE_PACE above has a 12th field 15.
+# Unset (and the QUEUE_PACE line back to 11 fields) = rearview_1213. Needs NERO_LC_TRAILING_LIKELY, NERO_LC_WAIT_STEADY=2, NERO_LC_SIGHT(_PEEK), NERO_LC_INCH_CLEAR above.
+export NERO_LC_INCH_FAR_LANE=2                             # lane_change (uqpass_1214): a car in the lane beyond the target lane (clear of it, no likely path into it) neither caps nor gives back the held lean
+export NERO_LC_LEADING_LIKELY=0.3                          # lane_change (uqpass_1214): a car ahead beyond the target lane pulling away counts only through a predicted path into the target lanes at >= 0.3
