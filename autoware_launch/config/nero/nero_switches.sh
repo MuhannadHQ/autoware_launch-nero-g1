@@ -96,7 +96,7 @@ export NERO_LC_REAR_METER=5,65,0.4,60,2,0.25,0
 # [nero 2026-10-24] (freespace planner); every line below acts only while Autoware parks
 export NERO_COSTMAP_POINTS_FLOOR=1
 export NERO_FREESPACE_HALF_CELL=1
-export NERO_FREESPACE_GOAL_SLIDE_M=0.6
+export NERO_FREESPACE_GOAL_SLIDE_M=0.8   # freespace_planner: izpark_1214 2026-12-14 (car 17:03:52 #16 "dumb": an object in the home spot, "goal blocked up to 0.60 m" -> "Invalid start or goal pose", stood in the lane): a blocked goal slides up to 0.8 m out (first free pose; the sim with the car's lidar spot needs 0.70 m); keeps the parked robot within mission_planner's 1.0 m arrival check. Was 0.6
 export NERO_FREESPACE_STRAIGHT_IN=1.2
 export NERO_FREESPACE_STRAIGHT_IN_STOP=1
 export NERO_FREESPACE_STRAIGHT_IN_WAIT_S=10
