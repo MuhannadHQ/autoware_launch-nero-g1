@@ -1026,3 +1026,6 @@ export NERO_LC_ABORT_RESUME=1.0,1.0,1.0                    # lane_change: #15 12
 # restart) is refused at once ("Loop detected within route! [NERO_MISSION_LOOP_GUARD] ..."). Every route that answers today is unchanged.
 # Start check: [NERO_MISSION_LOOP_GUARD] on: ... at the first route. Unset = the car.
 export NERO_MISSION_LOOP_GUARD=1
+
+# ekfmrm_1215 (EKFMRM-1214, 2026-12-15): one rejected ekf_localizer pose (Mahalanobis gate, a 0.1 s WARN) is no longer an MRM emergency stop at speed.
+export NERO_LOC_EKF_WARN_TO_OK=1                           # system diag graph autoware-main-ekf1s.yaml: /autoware/localization/sensor_fusion_status = warn-to-ok on the ekf_localizer diag, + ekf_localizer pose/twist_no_update_count_threshold_error 100 -> 50 (ekf_localizer.ekf1s.param.yaml): a pose or twist loss >= 1 s is an ERROR = MRM at ~1.1 s, as today's WARN

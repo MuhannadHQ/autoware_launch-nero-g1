@@ -1,0 +1,54 @@
+# NERO_LOC_EKF_WARN_TO_OK=1 (ekfmrm, 2026-12-15): the car's ekf_localizer.param.yaml with the pose / twist "not updated"
+# ERROR at 50 cycles (1 s) instead of 100; the diagnostic graph (localization-ekf1s.yaml) counts only the EKF's ERROR.
+# Everything else is a verbatim copy: KEEP IN STEP with ekf_localizer.param.yaml (selected in
+# launch/components/tier4_localization_component.launch.xml; unset switch = ekf_localizer.param.yaml = the car).
+/**:
+  ros__parameters:
+    node:
+      show_debug_info: false
+      enable_yaw_bias_estimation: true
+      predict_frequency: 50.0
+      tf_rate: 50.0
+      extend_state_step: 50
+
+    pose_measurement:
+      # for Pose measurement
+      pose_additional_delay: 0.0
+      pose_measure_uncertainty_time: 0.01
+      pose_smoothing_steps: 5
+      pose_gate_dist: 49.5 # corresponds to significance level = 10^-10
+
+    twist_measurement:
+      # for twist measurement
+      twist_additional_delay: 0.0
+      twist_smoothing_steps: 2
+      twist_gate_dist: 46.1 # corresponds to significance level = 10^-10
+
+    process_noise:
+      # for process model
+      proc_stddev_yaw_c: 0.005
+      proc_stddev_vx_c: 10.0
+      proc_stddev_wz_c: 5.0
+
+    simple_1d_filter_parameters:
+      #Simple1DFilter parameters
+      z_filter_proc_dev: 5.0
+      roll_filter_proc_dev: 0.1
+      pitch_filter_proc_dev: 0.1
+
+    diagnostics:
+      # for diagnostics
+      pose_no_update_count_threshold_warn: 50
+      pose_no_update_count_threshold_error: 50 # NERO_LOC_EKF_WARN_TO_OK: 1 s = the car's WARN (100 = 2 s)
+      twist_no_update_count_threshold_warn: 50
+      twist_no_update_count_threshold_error: 50 # NERO_LOC_EKF_WARN_TO_OK: 1 s = the car's WARN (100 = 2 s)
+      ellipse_scale: 3.0
+      error_ellipse_size: 1.5
+      warn_ellipse_size: 1.2
+      error_ellipse_size_lateral_direction: 0.3
+      warn_ellipse_size_lateral_direction: 0.25
+
+    misc:
+      # for velocity measurement limitation (Set 0.0 if you want to ignore)
+      threshold_observable_velocity_mps: 0.0 # [m/s]
+      pose_frame_id: "map"

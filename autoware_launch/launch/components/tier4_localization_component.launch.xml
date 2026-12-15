@@ -8,6 +8,11 @@
   <arg name="initial_pose" default="[]" description="initial pose (x, y, z, quat_x, quat_y, quat_z, quat_w)"/>
   <arg name="use_pose_covariance_modifier" default="false" description="blend RTK GNSS position into the EKF next to NDT (pose_covariance_modifier + nero_gnss_pose_relay)"/>
 
+  <!-- NERO_LOC_EKF_WARN_TO_OK=1 (ekfmrm 2026-12-15, EKFMRM-1214): ekf_localizer pose / twist "not updated" ERROR at 1 s
+       (ekf_localizer.ekf1s.param.yaml; the diagnostic graph then counts only the EKF's ERROR). Unset = the car. -->
+  <let name="nero_ekf_localizer_param_file" value="ekf_localizer.param.yaml"/>
+  <let name="nero_ekf_localizer_param_file" value="ekf_localizer.ekf1s.param.yaml" if="$(eval &quot;'$(env NERO_LOC_EKF_WARN_TO_OK 0)' == '1'&quot;)"/>
+
   <group>
     <include file="$(find-pkg-share tier4_localization_launch)/launch/localization.launch.xml">
       <arg name="pose_source" value="$(var pose_source)"/>
@@ -20,7 +25,7 @@
 
       <!-- parameter paths for common -->
       <arg name="localization_error_monitor_param_path" value="$(var loc_config_path)/localization_error_monitor.param.yaml"/>
-      <arg name="ekf_localizer_param_path" value="$(var loc_config_path)/ekf_localizer.param.yaml"/>
+      <arg name="ekf_localizer_param_path" value="$(var loc_config_path)/$(var nero_ekf_localizer_param_file)"/>
       <arg name="stop_filter_param_path" value="$(var loc_config_path)/stop_filter.param.yaml"/>
       <arg name="pose_initializer_param_path" value="$(var loc_config_path)/pose_initializer.param.yaml"/>
       <arg name="twist2accel_param_path" value="$(var loc_config_path)/twist2accel.param.yaml"/>
