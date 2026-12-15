@@ -1021,3 +1021,8 @@ export NERO_LC_BUSY_ARM=1                   # a busy target lane seen up to max(
 # mainpass_d1 (dgx/mainpass 2026-12-15, captures-1214pm row M2; universe ed908f898 / 683e6b3d5 + debug 6d533a4cc). Each switch unset = the car as before.
 export NERO_SOA_SIDE_FIT=2.8                               # static_obstacle_avoidance: #11 12-14 16:57:21 "bad": a side wait (a car pacing in the next lane) keeps its stop no nearer its target than where a shift begun at 2.8 m/s still fits (the field crawled to the module's own stop line, the 0.49 m shift no longer fitted: INSUFFICIENT_LONGITUDINAL_DISTANCE, dead stop at 6.7 m, takeover)
 export NERO_LC_ABORT_RESUME=1.0,1.0,1.0                    # lane_change: #15 12-14 17:01:36 "dumb": an abort of a route change ends (Cancel, as NERO_LC_ABORT_ROOM's stalled abort) once it has run >= 1.0 s, the change found during it has been approvable (safety check + every NERO hold) for 1.0 s, and the robot is within 1.0 m of its lane's centre; the new change then waits for its own approval
+# routeloop_1215 (nerostation/repair 2026-12-15, TRIAGE captures-1214pm G3, found by nerostation/routefar): a route whose map-segment walk
+# would never end (a ring of route lanes: upstream getMainLanelets / getLaneletSequenceUpTo spin at 100 % CPU, no route answer until a
+# restart) is refused at once ("Loop detected within route! [NERO_MISSION_LOOP_GUARD] ..."). Every route that answers today is unchanged.
+# Start check: [NERO_MISSION_LOOP_GUARD] on: ... at the first route. Unset = the car.
+export NERO_MISSION_LOOP_GUARD=1
