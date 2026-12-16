@@ -954,3 +954,13 @@ export NERO_LC_LEAN_BOTH=1,0.7,1,6,8,4      # lean held to either side, limited 
                                             # after a missed change the lean is kept up to 4 s while a car is beside / arriving on the other side
 export NERO_LC_YIELD_DV=2.0,1               # a car behind < 2 m/s faster needs no shown yield; the gap rule itself is unchanged
 export NERO_LC_R79_YIELD=0.3,1.0,1.0,6.0,6.0  # (replaces 0.3,1.0,1.0,4.0,3.0 above) a yield counts from a gap of 6 m
+
+# --- lcmust_1216 (Ahmed 2026-12-16: "i want to remove the optionality in lane changes they all should switch like the have to ones"): no
+# keep-right / optional kind of change any more: every change, left or right and after a U-turn, leans at once, keeps lamp and lean, keeps
+# trying. Drive 12-16 12:28:12-12:28:43: the keep-right gate refused the lean after the U-turn every second ("rear view (meter) m < S_crit m").
+# First field 0 = the label is off (the other fields, NERO_LC_KEEP_RIGHT_NEEDED and the lamp-first part of NERO_LC_KR_UTURN then do not act;
+# NERO_LC_SIGHT and the gap rules still decide the crossing). lane_change only, on f0c10fc6e.
+# Rollback: delete these three lines = the car as before.
+export NERO_LC_KEEP_RIGHT_GATE=0,1.0,50,30,1,2,4.5,3,3,1,2,1,0.5  # (replaces the first field 120 above)
+export NERO_LC_REG_HOLD=1                   # a waiting change keeps lamp and lean through a junction driven straight on; its crossing waits for the end
+export NERO_LC_LEAN_STAY=0.15,0.25          # a change found unsafe while the robot is still within 0.15 m of its lean waits on at once (was: 3 s "back" to the same place)
