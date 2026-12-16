@@ -944,3 +944,13 @@ export NERO_FREESPACE_PREDICTED_HOLD_RELEASE_S=1.0         # freespace_planner: 
 # OFF (izpark-10 2026-12-14: at the Izdihar spot the run-on behind the plan's end is never free - the spot's back edge - so it never acted in 13 sim runs; a stop 0.30-0.375 m short is then taken as parked, DELIVERY 1213b open item 3)
 # export NERO_FREESPACE_FINISH_SHORT=0.15                  # freespace_planner: izpark-8 2026-12-13: a hold stopped the robot in its last straight reverse with < 0.6 m left (too short for the controller to start) and > 0.15 m short of the spot: that straight runs on behind its end (swept area free) so it finishes in the spot, once (sim: accepted 0.33 m short)
 export NERO_SCSEL_EXIT_WAIT=20                             # scenario_selector: izpark-9 2026-12-13: out of the spot, when lane driving's first plan is not there by the end of the parking move (the core velocity planners' late first build, PLANWARM-1213), the robot stays on the parking stop until it is (at most 20 s; only with NERO_BPP_EXIT_RUN) instead of switching with no trajectory -> MRM emergency stop (izpark-8 e80 trip: 3.1 s late, MRM)
+
+# --- lcpersist_1216 (Ahmed 2026-12-15: "we dont want to delay the give-up we want to remove it"): a route lane change is wanted until it is
+# made or its last start is passed; lamp, lean and search stay on. lane_change only, on 718f794d5 (no other ready package needed).
+# Rollback: delete these four lines (NERO_LC_R79_YIELD then falls back to its line above) = the car exactly as before.
+export NERO_LC_PERSIST=1                    # no give-up (NERO_LC_GIVEUP* above do not act); the new route is asked for once the last start is passed
+export NERO_LC_LEAN_BOTH=1,0.7,1,6,8,4      # lean held to either side, limited by a car beside (0.7 m aim, 0.5 m kept); a change taken back ends at the lean;
+                                            # a robot standing at its waiting stop without its lean rolls up to 6 m on to take it
+                                            # after a missed change the lean is kept up to 4 s while a car is beside / arriving on the other side
+export NERO_LC_YIELD_DV=2.0,1               # a car behind < 2 m/s faster needs no shown yield; the gap rule itself is unchanged
+export NERO_LC_R79_YIELD=0.3,1.0,1.0,6.0,6.0  # (replaces 0.3,1.0,1.0,4.0,3.0 above) a yield counts from a gap of 6 m
