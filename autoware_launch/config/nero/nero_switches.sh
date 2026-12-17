@@ -964,3 +964,9 @@ export NERO_LC_R79_YIELD=0.3,1.0,1.0,6.0,6.0  # (replaces 0.3,1.0,1.0,4.0,3.0 ab
 export NERO_LC_KEEP_RIGHT_GATE=0,1.0,50,30,1,2,4.5,3,3,1,2,1,0.5  # (replaces the first field 120 above)
 export NERO_LC_REG_HOLD=1                   # a waiting change keeps lamp and lean through a junction driven straight on; its crossing waits for the end
 export NERO_LC_LEAN_STAY=0.15,0.25          # a change found unsafe while the robot is still within 0.15 m of its lean waits on at once (was: 3 s "back" to the same place)
+
+# --- steepless_1217 (Ahmed 2026-12-17, after "cancelling: it returns too far and jerky"): no steep slow lane change. On 12-16, 20 of 30 slow
+# right changes crossed the line at 15 deg or more (7.6 deg at speed). lane_change only, on 4e2650776 (lcmust_1216).
+# Rollback: delete these two lines = lcmust_1216 as before (no rebuild).
+export NERO_LC_GRADUAL_LIKELY=0.3           # the robot's own follower no longer counts as a car in the target lane, so the gentle shapes are tried (each still passes the full safety check)
+export NERO_LC_STEEP_WAIT=14,60             # where a junction leaves room only for a change steeper than 14 deg and the lane goes on >= 60 m after it, the change is made after the junction
