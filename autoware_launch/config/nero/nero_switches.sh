@@ -1029,3 +1029,9 @@ export NERO_MISSION_LOOP_GUARD=1
 
 # ekfmrm_1215 (EKFMRM-1214, 2026-12-15): one rejected ekf_localizer pose (Mahalanobis gate, a 0.1 s WARN) is no longer an MRM emergency stop at speed.
 export NERO_LOC_EKF_WARN_TO_OK=1                           # system diag graph autoware-main-ekf1s.yaml: /autoware/localization/sensor_fusion_status = warn-to-ok on the ekf_localizer diag, + ekf_localizer pose/twist_no_update_count_threshold_error 100 -> 50 (ekf_localizer.ekf1s.param.yaml): a pose or twist loss >= 1 s is an ERROR = MRM at ~1.1 s, as today's WARN
+# cpuopt_1218 (jetson/cpuopt 2026-12-18): two CPU fixes in the lidar pipeline, both bit-identical (verify mode on the car's replayed 12-16 trip:
+# 0 differing transforms in 302 M points, 0 of 2500 CenterPoint frames differ); car replay bench: machine busy -1.8 % of total CPU, CenterPoint
+# p95 53.0 -> 50.2 ms. Universe: 2 commits "Package cpuopt_1218 (n/2)" (pointcloud_preprocessor d6d60b2805, lidar_centerpoint 4cd6cc7c7f).
+# Start check: 4 x [NERO_DC_EXP_SKIP] on, 1 x [NERO_CP_POSTPROC_PERSIST] on: box grid ... allocated once. Rollback: delete these lines = stock.
+export NERO_DC_EXP_SKIP=1                   # cpuopt_1218: distortion corrector skips exp(0) for points stamped like the previous one (bit-identical; unset = stock)
+export NERO_CP_POSTPROC_PERSIST=1           # cpuopt_1218: CenterPoint box grid allocated once, not every frame (bit-identical boxes; unset = stock)
