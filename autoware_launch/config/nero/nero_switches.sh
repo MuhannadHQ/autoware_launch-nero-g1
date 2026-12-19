@@ -888,7 +888,10 @@ export NERO_LC_ABORT_KEEP=1                                # lane_change: an abo
 #   braking lead into a live lane in the sim. Orin cost beside perception: cycle p95 ~80-96 ms, 0.2-0.3 of a core, ~2.3 GB,
 #   +6 W, CenterPoint p50 +13-15 ms (45 -> 58-60 ms under CPU load). Only `listen` is wired; drive is not.
 # Rollback: comment the line out (unset = no node, the graph as before), restart Autoware.
-export NERO_DIFFUSION_PLANNER=listen                       # diffusion planner: listen only, own topics /diffusion_planner/*
+# dpoff (Ahmed 12-20 "for now lets remove the diffusion planner"): off. It only listened, so the driving does not change; the bench
+#   gave -0.8 to -1.6 % of total CPU and CenterPoint p95 -12 ms. Its plans can be regenerated offline from the recorded trips.
+#   Rollback: uncomment the next line, restart Autoware.
+# export NERO_DIFFUSION_PLANNER=listen                     # diffusion planner: listen only, own topics /diffusion_planner/*
 # --- the nine READY packages of 12-13 (Ahmed 12-13 "yes install all nine once the set run passes"; set run on NeroStation by
 # nerostation/lcperfect-1). Lane change: /work/ahmed/mainlc/DELIVERY.md sections 6, 8, 10-13 + ixyield lc_window_tail_1213;
 # prediction + intersection: /work/ahmed/vehicle-enhancement/ixyield/package (SET.md). Each switch unset = the car as before.
