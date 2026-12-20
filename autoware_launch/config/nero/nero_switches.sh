@@ -969,6 +969,10 @@ export NERO_SCSEL_EXIT_WAIT=20                             # scenario_selector: 
 # made or its last start is passed; lamp, lean and search stay on. lane_change only, on 718f794d5 (no other ready package needed).
 # Rollback: delete these four lines (NERO_LC_R79_YIELD then falls back to its line above) = the car exactly as before.
 export NERO_LC_PERSIST=1                    # no give-up (NERO_LC_GIVEUP* above do not act); the new route is asked for once the last start is passed
+export NERO_LC_LEAN_AHEAD=1,1.0   # lane_change (lcjerk_1219): a held lean cut for a car from behind is given back to end 1.0 s before it is beside (same cars, cycle, level; never faster than the 0.8 m/s2 ramp)
+export NERO_LC_LEAN_EASE=1        # lane_change (lcjerk_1219): a waiting change that loses its last start (missed / new route) with the lean out eases it back by the way back, not in one cycle
+export NERO_LC_LEAN_FRESH=1       # lane_change (lcjerk_1220): while a waiting change's output is not the plan, its held lean's ramp is drawn from the robot (place, heading), so the first used plan starts at the robot
+export NERO_LC_LEAN_KEEP_OWN=1    # lane_change (lcjerk_1220): the held lean's "never plan the robot back" floor is the robot's own place (a lane wider at the robot than at the waiting stop lifted the plan toward the line)
 export NERO_LC_LEAN_BOTH=1,0.7,1,6,8,4      # lean held to either side, limited by a car beside (0.7 m aim, 0.5 m kept); a change taken back ends at the lean;
                                             # a robot standing at its waiting stop without its lean rolls up to 6 m on to take it
                                             # after a missed change the lean is kept up to 4 s while a car is beside / arriving on the other side
