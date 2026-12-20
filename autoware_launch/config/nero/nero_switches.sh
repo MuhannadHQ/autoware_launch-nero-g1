@@ -973,6 +973,8 @@ export NERO_LC_LEAN_AHEAD=1,1.0   # lane_change (lcjerk_1219): a held lean cut f
 export NERO_LC_LEAN_EASE=1        # lane_change (lcjerk_1219): a waiting change that loses its last start (missed / new route) with the lean out eases it back by the way back, not in one cycle
 export NERO_LC_LEAN_FRESH=1       # lane_change (lcjerk_1220): while a waiting change's output is not the plan, its held lean's ramp is drawn from the robot (place, heading), so the first used plan starts at the robot
 export NERO_LC_LEAN_KEEP_OWN=1    # lane_change (lcjerk_1220): the held lean's "never plan the robot back" floor is the robot's own place (a lane wider at the robot than at the waiting stop lifted the plan toward the line)
+export NERO_LC_TURN_ANGLED_R=1   # lane_change (lcmissed_1220): the last change before a RIGHT turn may end angled: wholly in the lane 1 m before the lane end (6.4 m instead of 11.3 m); corner clear before the go; no take-back once moving
+# export NERO_LC_TURN_ANGLED_L=1 # left turns / U-turns: OFF (offline it would take 12-17 18:56:13, a wrong go)
 export NERO_LC_LEAN_BOTH=1,0.7,1,6,8,4      # lean held to either side, limited by a car beside (0.7 m aim, 0.5 m kept); a change taken back ends at the lean;
                                             # a robot standing at its waiting stop without its lean rolls up to 6 m on to take it
                                             # after a missed change the lean is kept up to 4 s while a car is beside / arriving on the other side
