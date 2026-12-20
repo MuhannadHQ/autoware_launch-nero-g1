@@ -115,6 +115,22 @@ def _airy_dust_params(value):
         return None
 
 
+# [nero 2026-12-17 HANDLEDOTS, izpark-16 2026-12-20] The right door's handle clips this Airy's rearward beams: 1-6 lone dots a frame
+# 0.1-2.2 m behind the rear bumper, in free air, and the parking planner takes each for an obstacle (no self-park 12-14 18:55, 12-16
+# 12:38 / 21:14). NERO_AIRY_HANDLE_MASK=1: the near weak return filter drops a return only when its beam passes the handle, it is
+# < 2.2 m behind, its intensity is <= 20 (the dots: 4-18; real things behind the robot: 26-235), at most 8 returns are on those beams
+# in the frame and nothing else is within 0.3 m of it; a real object there is kept whole (the numbers: HandleParams in
+# near_weak_return_filter.hpp). Unset: this container is exactly the car's. Re-check it when the handle, the door or this lidar is moved.
+def _near_filter_params(airy_dust):
+    """The near weak return filter's parameters on this Airy (dust follower and / or handle mask), or None = not loaded."""
+    if os.environ.get("NERO_AIRY_HANDLE_MASK", "").strip().lower() not in ("1", "true", "on"):
+        return airy_dust
+    # without the dust follower the component's first stage (the E1R's weak isolated returns) stays off here as well
+    base = airy_dust or {"max_distance": 0.0, "max_intensity": 3, "neighbor_radius_ratio": 0.07, "max_neighbors": 10}
+    print("[airy_right_node_container] NERO_AIRY_HANDLE_MASK: the door handle's dots are dropped")
+    return {**base, "handle.enabled": True}
+
+
 def launch_setup(context, *args, **kwargs):
     pkg_dir = get_package_share_directory("fairy_e1r_airy_left_right_common_sensor_launch")
     cropbox_param_file = os.path.join(pkg_dir, "config", _airy_crop_file("right"))
@@ -210,8 +226,8 @@ def launch_setup(context, *args, **kwargs):
 
     # [nero 2026-11-06 AEBD2] NERO_AIRY_NEAR_DUST: the dust follower between the distortion corrector and pointcloud_before_sync
     # (the corrector is re-declared with the follower's input as its output; its parameters as declared above)
-    airy_dust = _airy_dust_params(os.environ.get("NERO_AIRY_NEAR_DUST", ""))
-    if airy_dust:
+    near_filter = _near_filter_params(_airy_dust_params(os.environ.get("NERO_AIRY_NEAR_DUST", "")))
+    if near_filter:
         nodes[2] = ComposableNode(
             package="autoware_pointcloud_preprocessor",
             plugin="autoware::pointcloud_preprocessor::DistortionCorrectorComponent",
@@ -237,7 +253,7 @@ def launch_setup(context, *args, **kwargs):
                     ("output", "pointcloud_before_sync"),
                     ("dust_gate_in", _DUST_GATE_TOPIC),
                 ],
-                parameters=[airy_dust],
+                parameters=[near_filter],
                 extra_arguments=[{"use_intra_process_comms": use_ipc}],
             )
         )
