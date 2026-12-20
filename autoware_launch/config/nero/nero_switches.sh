@@ -1009,6 +1009,8 @@ export NERO_LC_HOLDER_RISE=0.5,0.8,0.25     # a car R79 holds as a holder that r
 export NERO_LC_HOLDER_SETTLE=0.2,0.4,2.0,1,3.0  # a moving car behind in the target lane within max(10 m, 3.0 s x its speed) still slowing (>= 0.2 m/s in
                                                 # 0.4 s) holds the approval until its low is in (<= 2.0 s per slowing); then the uptick hold /
                                                 # HOLDER_RISE judge a turn-up. The 5th field (3.0) is required: without it the hold reaches 40 m (v7)
+export NERO_LC_SETTLE_STAND=1.0    # lane_change (lclate_1220): HOLDER_SETTLE does not hold a car whose braking brings it under the stopped threshold within 1.0 s (its low is a stand no rear check sees; the hold only moved the approval onto its restart)
+export NERO_LC_GRADUAL_STAND=10    # lane_change (lclate_1220): a car standing behind in the target lane that was moving within 10 s withholds the gentle shapes like a moving one
 export NERO_LC_GIVEUP_DEADEND=1             # (already in the car's code, lclate 11-30, OFF until now) no give-up into a lane with no route to the goal:
                                             # the change waits with its lamp and its waiting stop instead of dropping both for 3 s
 # NERO_LC_ABORT_NOW (in the code) stays unset: it never acted in the hover cases (the safety return no longer fitted when it would have).
