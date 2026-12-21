@@ -1073,3 +1073,12 @@ export NERO_LC_FACTOR_AFTER=1               # lcmarks bug B8 (output only): an a
 # NeroAbortResume). Every abort decision, brake / stop / MRM rule and gap rule is unchanged. Start check: [NERO_LC_ABORT_HOLDS] on.
 # Report: PACKAGE-AH.md (dgx ~/ahmed/dp-data/ns_jobs/lcmarks2). Rollback: delete these lines = set-1221my.
 export NERO_LC_ABORT_HOLDS=1                # an abort under way ends only when its return is done (not by the change's "finished" test)
+
+# --- launchcheck_1221 (Ahmed 2026-12-21: "make a plan to ensure all modules get launched in the proper manner"): every Autoware module
+# loads, or Auto is refused. Since 11-01 about 1 start in 7 lost a GPU module (CenterPoint, the occupancy grid or camera0's YOLOX:
+# cudaErrorDevicesUnavailable right after a kernel "preempt timed out") and the panel still said RUNNING; 12-21 20:59 drove 38 min without
+# CenterPoint. Nothing here stops or slows the car (Ahmed: "dont enforce a stop"): a message, and a NEW Auto engage refused by the bridge.
+# Needs launcher GUI feature/launch-check (ui.module_check: true) and the bridge's NERO_MODULE_GATE=1 for the engage block + Restart button.
+# Rollback: delete these two lines (no rebuild) = the car as before.
+export NERO_MODULE_WATCH=1                          # nero_module_watch: every module in config/nero/expected_modules.yaml loaded + alive -> /nero/module_watch/status; launch keeps how each module was started, for the Restart button
+export NERO_MODULE_AUTO_RELOAD=1                    # a GPU module refused at start (CUDA busy) is loaded once more, about 3 s after everything else is up
