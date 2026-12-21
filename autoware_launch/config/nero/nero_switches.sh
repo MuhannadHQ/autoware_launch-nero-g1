@@ -1063,3 +1063,13 @@ export NERO_LC_ACCEL_CLEAN=0,1.0,0.2        # lcmarks bug (ADD1 class 3): NERO_L
 export NERO_LC_LEAN_GENTLE=0.3,0.5,4.5,1.2,1,0.04  # lcmarks rule L (ADD2): the held lean's outward ramp is a quintic sized for <= 0.3 m/s2 / <= 0.5 m/s3, drawn once where it starts and fixed in the world (its first metres 0.04 m inside the plan's first 8 m), the level at once; giving the lean back for a car is unchanged. Sim 20 km/h, first 2 s of the body: 0.19-0.25 m/s2 / 0.42-0.60 m/s3 (set-1220dp 0.43-0.48 / 0.87-1.12)
 # export NERO_LC_COMMIT_MULTI=250           # lcmarks rule F, OFF (built, not shipped): with two or more changes due each change beyond the first adds 250 m to the commit zone (two 430 m, three 730 m), so 18:18:30.6 / 18:18:34.5 (held 420 m before the lane end, target lane empty) would go. It missed the side-room bar: in the m23 sim the first change ends 13 s sooner and the robot then waits longer leaning toward the fast lane, where a car passed at 0.72-0.76 m (LEAN_BOTH's own 0.70 m) against 1.18-1.24 m today. Uncomment to take rule F with that.
 export NERO_LC_FACTOR_AFTER=1               # lcmarks bug B8 (output only): an approved change's planning factor names the car that made it unsafe (it said "unsafe []" at every cancel of 12-20)
+
+# lcmarks3_AH (dgx/lcmarks-3 2026-12-21, mac/app-2c's "ABORT_CLOSER -> success race"), on top of set-1221my (universe daf17ca60).
+# Universe branch lcfix/marks3-AH-my = daf17ca60 + 1 commit 2de2e2684; package autoware_behavior_path_lane_change_module only
+# (interface.cpp: LaneChangeInterface::canTransitSuccessState). Stock reads the change's "finished" test every cycle, also while
+# aborting: an abort started near the change's end (ABORT_CLOSER from ~2.8-3.1 m) passed it ~0.5-1 s later, the module exited
+# SUCCEEDED (RTC "cannot transit from ABORTING to SUCCEEDED"; on the car once, 12-16 17:39:12.3) and the robot stayed in the target
+# lane with the car it turned back for coming on. With the switch an abort ends only by its own exits (Aborted / NeroAbortStalled /
+# NeroAbortResume). Every abort decision, brake / stop / MRM rule and gap rule is unchanged. Start check: [NERO_LC_ABORT_HOLDS] on.
+# Report: PACKAGE-AH.md (dgx ~/ahmed/dp-data/ns_jobs/lcmarks2). Rollback: delete these lines = set-1221my.
+export NERO_LC_ABORT_HOLDS=1                # an abort under way ends only when its return is done (not by the change's "finished" test)
