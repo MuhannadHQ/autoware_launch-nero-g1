@@ -128,7 +128,28 @@ def _near_filter_params(airy_dust):
     # without the dust follower the component's first stage (the E1R's weak isolated returns) stays off here as well
     base = airy_dust or {"max_distance": 0.0, "max_intensity": 3, "neighbor_radius_ratio": 0.07, "max_neighbors": 10}
     print("[airy_right_node_container] NERO_AIRY_HANDLE_MASK: the door handle's dots are dropped")
-    return {**base, "handle.enabled": True}
+    return {**base, "handle.enabled": True, **_handle_park_only_params()}
+
+
+# [nero izpark-17 2026-12-21 HANDLEPARK] Ahmed 12-20: "can the filter be applied only during parking and it lifts off when not in
+# parking because im concerned it will effect lane changing". NERO_AIRY_HANDLE_PARK_ONLY=1 (with NERO_AIRY_HANDLE_MASK=1): the handle
+# stage acts only while the robot parks into a registered spot (Autoware's Parking scenario with the parking hazard lights on and the
+# goal within 20 m, or the last metre into the stop past the spot at <= 1.0 m/s); everywhere else (lane driving, lane changes,
+# pull-out, turns, stops, parked) this Airy's cloud passes exactly as without the stage; a missing or stale input = off. It reads the
+# parking hazard lights, so it needs NERO_PARK_HAZARD (without it the stage never opens). Unset: the stage on every frame (izpark-16).
+def _handle_park_only_params():
+    if os.environ.get("NERO_AIRY_HANDLE_PARK_ONLY", "").strip().lower() not in ("1", "true", "on"):
+        return {}
+    hazard = os.environ.get("NERO_PARK_HAZARD", "").strip()
+    try:
+        hazard_on = float(hazard.split(",")[0]) > 0.0
+    except ValueError:
+        hazard_on = False
+    if not hazard_on:
+        print("[airy_right_node_container] WARNING NERO_AIRY_HANDLE_PARK_ONLY needs NERO_PARK_HAZARD (the parking hazard lights): "
+              "without it the handle stage never opens")
+    print("[airy_right_node_container] NERO_AIRY_HANDLE_PARK_ONLY: the handle stage only while parking into a spot")
+    return {"handle.parking_only": True}
 
 
 def launch_setup(context, *args, **kwargs):
