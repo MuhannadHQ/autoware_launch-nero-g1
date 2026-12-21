@@ -50,6 +50,11 @@
   <arg name="enable_all_modules_auto_mode" default="false" description="enable all module's auto mode"/>
   <arg name="is_simulation" default="false" description="Autoware's behavior will change depending on whether this is a simulation or not."/>
 
+  <!-- [nero 2026-12-21 launchcheck] must stay the first include: it keeps how every module below is started, so one
+       module can be restarted alone (scripts/launch_restarter.py). By itself it starts and changes nothing. -->
+  <include file="$(find-pkg-share autoware_launch)/launch/nero_module_restarter.launch.py"
+           if="$(eval &quot;'$(env NERO_MODULE_WATCH 0)' == '1'&quot;)"/>
+
   <!-- Global parameters -->
   <group scoped="false">
     <include file="$(find-pkg-share autoware_global_parameter_loader)/launch/global_params.launch.py">
@@ -130,6 +135,16 @@
       <arg name="vehicle_model" value="$(var vehicle_model)"/>
     </include>
   </group>
+
+  <!-- [nero 2026-12-21 launchcheck] NERO_MODULE_WATCH=1: nero_module_watch checks that every module in
+       config/nero/expected_modules.yaml loaded and stays up (this launch's launch.log + the ROS graph + each module's
+       output topic) and publishes /nero/module_watch/status: the panel shows RUNNING only when all are up and starts the
+       cameras after the GPU modules; the bridge refuses a new Auto engage while a module is missing. It never stops
+       or slows the car. -->
+  <node pkg="autoware_launch" exec="nero_module_watch.py" name="nero_module_watch" output="screen" respawn="true" respawn_delay="1.0"
+        if="$(eval &quot;'$(env NERO_MODULE_WATCH 0)' == '1' and ('$(var system_run_mode)' == 'online' or '$(env NERO_MODULE_WATCH_LIST none)' != 'none')&quot;)">
+    <param name="expected" value="$(env NERO_MODULE_WATCH_LIST $(find-pkg-share autoware_launch)/config/nero/expected_modules.yaml)"/>
+  </node>
 
   <!-- Tools -->
   <group>

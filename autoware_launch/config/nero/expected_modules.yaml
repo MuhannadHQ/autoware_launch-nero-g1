@@ -1,0 +1,162 @@
+# Every module Autoware must start on nero-jetson (nero-g0-002), for nero_module_watch (NERO_MODULE_WATCH=1).
+# Generated 2026-12-21 22:54 by gen_expected.py from /home/nero/.ros/log/2026-12-21-21-37-04-883810-nero-jetson-15628/launch.log
+# (84 composable nodes, 84 processes). Regenerate after a switch adds, removes or
+# renames a module: a stale list blocks Auto (missing module) or misses one (new module); check_expected.py
+# compares it with a sim launch in the set run.
+version: 1
+source: '2026-12-21-21-37-04-883810-nero-jetson-15628'
+start_timeout_s: 240
+nodes:
+  - {name: '/adapi/node/autoware_state', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/diagnostics', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/fail_safe', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/heartbeat', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/interface', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/localization', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/manual/local', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/manual/remote', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/motion', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/operation_mode', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/perception', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/planning', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/routing', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/vehicle', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/vehicle_door', container: '/adapi/container', group: api}
+  - {name: '/adapi/node/vehicle_info', container: '/adapi/container', group: api}
+  - {name: '/autoware_api/external/rtc_controller/node', container: '/autoware_api/external/rtc_controller/container', group: api}
+  - {name: '/control/autonomous_emergency_braking', container: '/control/control_check_container', group: control}
+  - {name: '/control/collision_detector', container: '/control/control_check_container', group: control}
+  - {name: '/control/control_validator', container: '/control/control_check_container', group: control}
+  - {name: '/control/glog_control_check_container_component', container: '/control/control_check_container', group: control}
+  - {name: '/control/trajectory_follower/lane_departure_checker_node', container: '/control/control_check_container', group: control}
+  - {name: '/control/autoware_operation_mode_transition_manager', container: '/control/control_container', group: control}
+  - {name: '/control/autoware_shift_decider', container: '/control/control_container', group: control}
+  - {name: '/control/external_cmd_converter', container: '/control/control_container', group: control}
+  - {name: '/control/external_cmd_selector', container: '/control/control_container', group: control}
+  - {name: '/control/glog_control_container_component', container: '/control/control_container', group: control}
+  - {name: '/control/trajectory_follower/controller_node_exe', container: '/control/control_container', group: control}
+  - {name: '/control/vehicle_cmd_gate', container: '/control/control_container', group: control}
+  - {name: '/map/lanelet2_map_loader', container: '/map/map_container', group: map}
+  - {name: '/map/lanelet2_map_visualization', container: '/map/map_container', group: map}
+  - {name: '/map/pointcloud_map_loader', container: '/map/map_container', group: map}
+  - {name: '/map/vector_map_tf_generator', container: '/map/map_container', group: map}
+  - {name: '/planning/mission_planning/glog_component', container: '/planning/mission_planning/mission_planner_container', group: planning}
+  - {name: '/planning/mission_planning/mission_planner', container: '/planning/mission_planning/mission_planner_container', group: planning}
+  - {name: '/planning/mission_planning/route_selector', container: '/planning/mission_planning/mission_planner_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner', container: '/planning/scenario_planning/lane_driving/behavior_planning/behavior_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner', container: '/planning/scenario_planning/lane_driving/behavior_planning/behavior_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/behavior_planning/glog_component', container: '/planning/scenario_planning/lane_driving/behavior_planning/behavior_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/motion_planning/elastic_band_smoother', container: '/planning/scenario_planning/lane_driving/motion_planning/motion_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/motion_planning/glog_component', container: '/planning/scenario_planning/lane_driving/motion_planning/motion_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner', container: '/planning/scenario_planning/lane_driving/motion_planning/motion_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/motion_planning/obstacle_stop_relay', container: '/planning/scenario_planning/lane_driving/motion_planning/motion_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/lane_driving/motion_planning/path_optimizer', container: '/planning/scenario_planning/lane_driving/motion_planning/motion_planning_container', group: planning}
+  - {name: '/planning/scenario_planning/parking/costmap_generator', container: '/planning/scenario_planning/parking/parking_container', group: planning}
+  - {name: '/planning/scenario_planning/parking/freespace_planner', container: '/planning/scenario_planning/parking/parking_container', group: planning}
+  - {name: '/planning/scenario_planning/parking/glog_component', container: '/planning/scenario_planning/parking/parking_container', group: planning}
+  - {name: '/planning/scenario_planning/glog_component', container: '/planning/scenario_planning/velocity_smoother_container', group: planning}
+  - {name: '/planning/scenario_planning/velocity_smoother', container: '/planning/scenario_planning/velocity_smoother_container', group: planning}
+  - {name: '/localization/util/crop_box_filter_measurement_range', container: '/pointcloud_container', group: localization}
+  - {name: '/localization/util/random_downsample_filter', container: '/pointcloud_container', group: localization}
+  - {name: '/localization/util/voxel_grid_downsample_filter', container: '/pointcloud_container', group: localization}
+  - {name: '/perception/object_recognition/detection/obstacle_pointcloud_based_validator_node', container: '/pointcloud_container', group: perception}
+  - {name: '/pointcloud_container/glog_component', container: '/pointcloud_container', group: other}
+  - {name: '/sensing/lidar/front/cloudini_before_sync', container: '/sensing/lidar/front/pointcloud_driver/e1r_driver_container', group: sensing}
+  - {name: '/sensing/lidar/front/crop_box_filter_self', container: '/sensing/lidar/front/pointcloud_driver/e1r_driver_container', group: sensing}
+  - {name: '/sensing/lidar/front/distortion_corrector_node', container: '/sensing/lidar/front/pointcloud_driver/e1r_driver_container', group: sensing}
+  - {name: '/sensing/lidar/front/e1r_ros_wrapper_node', container: '/sensing/lidar/front/pointcloud_driver/e1r_driver_container', group: sensing}
+  - {name: '/sensing/lidar/front/near_weak_return_filter', container: '/sensing/lidar/front/pointcloud_driver/e1r_driver_container', group: sensing}
+  - {name: '/sensing/lidar/left/airy_left_ros_wrapper_node', container: '/sensing/lidar/left/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/left/cloudini_before_sync', container: '/sensing/lidar/left/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/left/crop_box_filter_self', container: '/sensing/lidar/left/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/left/distortion_corrector_node', container: '/sensing/lidar/left/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/left/near_weak_return_filter', container: '/sensing/lidar/left/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/right/airy_right_ros_wrapper_node', container: '/sensing/lidar/right/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/right/cloudini_before_sync', container: '/sensing/lidar/right/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/right/crop_box_filter_self', container: '/sensing/lidar/right/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/right/distortion_corrector_node', container: '/sensing/lidar/right/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/right/near_weak_return_filter', container: '/sensing/lidar/right/pointcloud_container', group: sensing}
+  - {name: '/sensing/lidar/top/cloudini_before_sync', container: '/sensing/lidar/top/pointcloud_driver/fairy_driver_container', group: sensing}
+  - {name: '/sensing/lidar/top/crop_box_filter_self', container: '/sensing/lidar/top/pointcloud_driver/fairy_driver_container', group: sensing}
+  - {name: '/sensing/lidar/top/distortion_corrector_node', container: '/sensing/lidar/top/pointcloud_driver/fairy_driver_container', group: sensing}
+  - {name: '/sensing/lidar/top/fairy_ros_wrapper_node', container: '/sensing/lidar/top/pointcloud_driver/fairy_driver_container', group: sensing}
+  - {name: '/system/component_state_monitor/component', container: '/system/component_state_monitor/container', group: system}
+  - {name: '/system/mrm_comfortable_stop_operator', container: '/system/mrm_comfortable_stop_operator/mrm_comfortable_stop_operator_container', group: system}
+  - {name: '/system/mrm_emergency_stop_operator', container: '/system/mrm_emergency_stop_operator/mrm_emergency_stop_operator_container', group: system}
+  - {name: '/perception/object_recognition/detection/centerpoint/lidar_centerpoint', container: 'pointcloud_container', group: perception, gpu: true}
+  - {name: '/perception/object_recognition/detection/clustering/euclidean_cluster', container: 'pointcloud_container', group: perception}
+  - {name: '/perception/object_recognition/detection/voxel_grid_downsample_filter', container: 'pointcloud_container', group: perception}
+  - {name: '/perception/obstacle_segmentation/common_ground_filter', container: 'pointcloud_container', group: perception}
+  - {name: '/perception/obstacle_segmentation/crop_box_filter', container: 'pointcloud_container', group: perception}
+  - {name: '/perception/obstacle_segmentation/occupancy_grid_based_outlier_filter', container: 'pointcloud_container', group: perception}
+  - {name: '/perception/occupancy_grid_map/occupancy_grid_map_node', container: 'pointcloud_container', group: perception, gpu: true}
+  - {name: '/sensing/lidar/concatenate_data', container: 'pointcloud_container', group: sensing}
+processes:
+  - {exe: 'autoware_automatic_pose_initializer_node', count: 1}
+  - {exe: 'autoware_diagnostic_graph_aggregator_node', count: 1}
+  - {exe: 'autoware_duplicated_node_checker_node', count: 1}
+  - {exe: 'autoware_ekf_localizer_node', count: 1}
+  - {exe: 'autoware_gyro_odometer_node', count: 1}
+  - {exe: 'autoware_hazard_status_converter_node', count: 1}
+  - {exe: 'autoware_localization_error_monitor_node', count: 1}
+  - {exe: 'autoware_map_projection_loader_node', count: 1}
+  - {exe: 'autoware_mrm_handler_node', count: 1}
+  - {exe: 'autoware_ndt_scan_matcher_node', count: 1}
+  - {exe: 'autoware_pose_initializer_node', count: 1}
+  - {exe: 'autoware_pose_instability_detector_node', count: 1}
+  - {exe: 'autoware_pose_reinitializer_node', count: 1}
+  - {exe: 'autoware_remaining_distance_time_calculator_node', count: 1}
+  - {exe: 'autoware_scenario_selector_node', count: 1}
+  - {exe: 'autoware_stop_filter_node', count: 1}
+  - {exe: 'autoware_tensorrt_yolox_node_exe', count: 1, gpu: true}
+  - {exe: 'autoware_topic_state_monitor_node', count: 14}
+  - {exe: 'autoware_twist2accel_node', count: 1}
+  - {exe: 'autoware_vehicle_velocity_converter_node', count: 1}
+  - {exe: 'bridge_node', count: 1}
+  - {exe: 'component_container', count: 4}
+  - {exe: 'component_container_mt', count: 14}
+  - {exe: 'component_state_diagnostics', count: 1}
+  - {exe: 'control_evaluator', count: 1}
+  - {exe: 'detected_object_feature_remover_node', count: 1}
+  - {exe: 'detection_by_tracker_node', count: 1}
+  - {exe: 'external_velocity_limit_selector', count: 1}
+  - {exe: 'gnss_poser', count: 1}
+  - {exe: 'goal_pose_visualizer', count: 1}
+  - {exe: 'imu_bridge_node', count: 1}
+  - {exe: 'imu_corrector_node', count: 1}
+  - {exe: 'initial_pose_adaptor_node', count: 1}
+  - {exe: 'map_based_prediction', count: 1}
+  - {exe: 'map_hash_generator', count: 1}
+  - {exe: 'multi_object_tracker_node', count: 1}
+  - {exe: 'nero_stage_watch', count: 1}
+  - {exe: 'object_association_merger_node', count: 1}
+  - {exe: 'object_position_filter_node', count: 1}
+  - {exe: 'planning_validator_node', count: 1}
+  - {exe: 'robot_state_publisher', count: 1}
+  - {exe: 'roi_class_filter_node', count: 1}
+  - {exe: 'roi_cluster_fusion_node', count: 1}
+  - {exe: 'routing_adaptor_node', count: 1}
+  - {exe: 'septentrio_gnss_driver_node', count: 1}
+  - {exe: 'septentrio_ntrip_bridge', count: 1}
+  - {exe: 'septentrio_orientation_node', count: 1}
+  - {exe: 'service_log_checker_node', count: 1}
+  - {exe: 'shape_estimation_node', count: 1}
+  - {exe: 'static_transform_publisher', count: 1}
+  - {exe: 'system_monitor_node', count: 1}
+  - {exe: 'time_health_node', count: 1}
+  - {exe: 'usb2_hub', count: 1, oneshot: true}
+  - {exe: 'xsens_mti_node', count: 1, respawn: true}
+  - {exe: 'yhs_can_control_node', count: 1}
+# timeout_s: 3 s without a message = silent. In 15.9 h of healthy trips (90 bags, 12-13..12-17) the detection topics
+#   paused up to 2.48 s (3-5 bags > 2 s). min_hz: less than about half the normal rate over 10 s = slow.
+# needs: nothing at all published although these flow for 15 s = silent since it loaded (without them it has nothing to do).
+# input: silent while nobody publishes this = the camera is off, not the module.
+# modes: only expected in these operation modes (the gate publishes on input only; LOCAL / no bridge = none).
+topics:
+  - {name: '/perception/object_recognition/detection/centerpoint/objects', module: 'lidar_centerpoint', group: perception, ready: true, timeout_s: 3.0, min_hz: 5, needs: ['/perception/occupancy_grid_map/map', '/localization/kinematic_state']}
+  - {name: '/perception/occupancy_grid_map/map', module: 'occupancy_grid_map_node', group: perception, timeout_s: 3.0, min_hz: 5, needs: ['/localization/kinematic_state', '/perception/object_recognition/detection/centerpoint/objects']}
+  - {name: '/perception/object_recognition/detection/rois0', module: 'camera0 tensorrt_yolox', group: perception, timeout_s: 4.0, input: '/sensing/camera/camera0/image_rect_color'}
+  - {name: '/perception/object_recognition/detection/objects', module: 'detection merger', group: perception, timeout_s: 3.0, min_hz: 5}
+  - {name: '/localization/kinematic_state', module: 'ekf_localizer', group: localization, timeout_s: 5.0}
+  - {name: '/control/command/control_cmd', module: 'vehicle_cmd_gate', group: control, timeout_s: 3.0, modes: [AUTONOMOUS]}
+  - {name: '/vehicle/status/velocity_status', module: 'vehicle interface', group: vehicle, timeout_s: 3.0}
