@@ -229,7 +229,7 @@ export NERO_TIME_HEALTH_LEAN=1
 # mainlane_1111u (2026-11-11): upstream planning fixes ported behind switches (needs mainlane_1111)
 export NERO_SOA_FIX_10669=1 NERO_SOA_FIX_10890=1 NERO_SOA_FIX_11106=1 NERO_SOA_FIX_11302=1 NERO_SOA_FIX_13008=1 NERO_ABLC_FIX_10669=1
 # in the code, not turned on yet: path-wide (they reach every module; simulated only on lane-change scenes):
-# export NERO_BPP_FIX_10989=1 NERO_BPP_FIX_12039=1 NERO_BPP_FIX_12576=1 NERO_BPP_FIX_11288=1
+# export NERO_BPP_FIX_10989=1 NERO_BPP_FIX_12039=1 NERO_BPP_FIX_11288=1
 export NERO_SOA_SQUEEZE=0.3,0.6,1.4,0.8,40,8,1.5,4,1,10,0.65,1.0   # squeeze_1114b: where a still barrier and a standing car queued beside it narrow the way, static avoidance squeezes through: recognised as soon as the queued car is in range (on the other side, within 10 m of the barrier), centred in the gap from then (never under 0.3 m to a queued car), the corner's own outline instead of its one-pose box, 1.4 m/s beside the queued cars; moving cars keep RSS
 export NERO_SOA_ENVELOPE_CAP=0.5   # soa1_1116: static avoidance keeps an object's envelope at most 0.5 m past its CURRENT box + class buffer (stock: grow-only union / keep-if-inside up to 5x the box: 11-15 A1-A7 / B1 / B5 go-arounds and stops for parked cars)
 export NERO_SOA_FRAG_STAND=1.0   # soa1_1116: standing >= 1.0 s at NERO_SOA_AMBIGUOUS_FRAGMENT's stop while the approved line keeps the vehicle's hard margin (only the +0.1 m tolerance missing) releases the stop (the extra line could never become ready at a standstill: 11-15 B2 stood 12.6 s + 2 takeovers)
