@@ -19,7 +19,7 @@
 
         clearance_for_fix: 0.0     # maximum optimizing range when applying fixing
         clearance_for_joint: 0.1   # maximum optimizing range when applying jointing
-        clearance_for_smooth: 0.1  # maximum optimizing range when applying smoothing
+        clearance_for_smooth: 0.02 # maximum optimizing range when applying smoothing. All points are drawn anew when the path ahead changes by 0.2 m, so the plan at the robot can step by this much (0.1 = a 0.07-0.13 m step at the start of a lane change)
 
       weight:
         smooth_weight: 1.0
