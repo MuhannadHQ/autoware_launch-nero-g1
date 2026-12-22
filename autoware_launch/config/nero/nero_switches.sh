@@ -41,18 +41,8 @@ export NERO_IX_ADJACENT_FIX=1 NERO_IX_EGO_ACC=0.35 NERO_IX_MERGE=1.0,2.0,2.0,6.0
 export NERO_IX_CREEP=2.0,0.5,2.0,0.3,2.0,0.5,1.5 NERO_IX_CREEP_COMMIT_M=2.0
 # dynamic_obstacle_stop (session 4)
 export NERO_DOS_CREEP=2.0,0.5,2.0,0.3,2.0
-# lane change (session 3)
-export NERO_LC_MIN_SAFE_CYCLES=5
-export NERO_LC_WAIT_DECEL=0.4 NERO_LC_WAIT_CRAWL=1.2 NERO_LC_WAIT_ROLL=15
-export NERO_LC_INCH_SHIFT=0.3 NERO_LC_INCH_RAMP=30 NERO_LC_INCH_REACT=0.5 NERO_LC_INCH_DECEL=3.0
-export NERO_LC_INCH_BACK_DECEL=4.5 NERO_LC_INCH_BACK_LEN=4.0
-export NERO_LC_FRENET_JOIN_FIX=5.0
-export NERO_LC_PRED_LAUNCH_ACC=0.33
-export NERO_LC_HOLD_V=2.5 NERO_LC_HOLD_OVERHANG=0.0 NERO_LC_HOLD_SAFE_CYCLES=5
-# lane change (session 4): keep right after the U-turn
-export NERO_LC_SAUDI_DIR=1 NERO_LC_STOPPED_MIN_INTRUSION=0.5 NERO_LC_APPROVED_NO_DELAY=1 NERO_LC_YIELD_FRONT=1.5,1.5,2,0
 # session 5: keep right, lane change direction / adjacency, static avoidance
-export NERO_KEEP_RIGHT=1 NERO_KEEP_RIGHT_EARLY=1 NERO_LC_HOLD_DIR=1 NERO_LC_ADJ_LIMIT=1
+export NERO_KEEP_RIGHT=1 NERO_KEEP_RIGHT_EARLY=1
 export NERO_SOA_FIX_10794=1 NERO_SOA_NO_CHATTER=1 NERO_SOA_APPROVAL_KEEPS_SAFETY=1 NERO_SOA_HOLD_IN_LANE=1
 export NERO_SOA_START_SAFE_CYCLES=10 NERO_SOA_STILL_SHARP_S=3 NERO_SOA_BUMP_V=1.0 NERO_SOA_GAP=0.4,1.0,0.25,10,3
 
@@ -82,16 +72,6 @@ export NERO_IX_NO_CENTERLINE_KEEP_CHECK=1
 # speed. Remove this line (and restart Autoware) to switch it off.
 export NERO_IX_PULLAWAY_ACC=3.0
 export NERO_KEEP_RIGHT_LANES=60,40
-# keepright_1208 (KEEPRIGHT-2, 2026-12-08): the keep-right gate reads a rear view METER (how far back the target lane is really
-# seen, from behavior_path_planner's occupancy grid, every cycle) instead of a fixed 40 m, and moves in two slow steps (lamp + 3 s
-# drift to 0.25 m inside the line, then one crossing). Fields 5-11: src 1 (meter), margin 2 m, v_min 4.5 m/s, lean 3 s, gap 3 s,
-# steady 1 s, request margin 2 m. NERO_LC_REAR_METER: free max 5, occupied min 65, grid age 0.4 s, range 60 m, cell 2 m, edge 0.25 m,
-# markers 0. Rollback: export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30 (= the fixed 40 m, bit for bit) and delete NERO_LC_REAR_METER.
-# kruturn_1210 (12-13): 12th field 1 = no keep-right request / lean whose crossing cannot fit before the next junction (gentle
-#   cancel Dd). krview_1210 (12-13): 13th field 0.5 = a held lean is given back for a rear-view block only after 0.5 s summed.
-#   Rollback: drop field 13 (krview) / fields 12-13 (both) = the 11-field line before.
-export NERO_LC_KEEP_RIGHT_GATE=120,1.0,50,30,1,2,4.5,3,3,1,2,1,0.5
-export NERO_LC_REAR_METER=5,65,0.4,60,2,0.25,0
 # [nero 2026-10-24] parking in the registered spot (package parking_1024): Autoware's Parking scenario
 # [nero 2026-10-24] (freespace planner); every line below acts only while Autoware parks
 export NERO_COSTMAP_POINTS_FLOOR=1
@@ -109,7 +89,7 @@ export NERO_MISSION_ARRIVAL_WAIT_PARKING=1
 export NERO_MISSION_PARKING_START_M=4
 export NERO_FREESPACE_STRAIGHT_FWD_MIN_M=1.2
 export NERO_FREESPACE_PREDICTED_HOLD_MOVING=1
-export NERO_LC_DEBUG_LANES=0 NERO_LC_ABL_IDLE_GUARD=1 NERO_LC_FRENET_CACHE=1 NERO_PO_FIX_10726=1   # mrm_1025: planner cycle at a lane-change wait (MRM 10-25 12:43)
+export NERO_PO_FIX_10726=1   # mrm_1025: planner cycle at a lane-change wait (MRM 10-25 12:43)
 # tjswing_1025 (T-junction priority rule, 2026-10-25): oncoming cars that must yield at a T junction are judged from their motion
 export NERO_IX_PRIORITY_FROM_SIGNS=1
 export NERO_IX_PRIORITY_CAN_STOP=1.5
@@ -123,7 +103,6 @@ export NERO_FREESPACE_MIN_SEGMENT=1.5,1.0,0.5,20 NERO_FREESPACE_STALL_S=5 NERO_F
 # ixghost_1026: a flat UNKNOWN (never reported >= 0.2 m tall) reporting < 3.5 m/s is not a collision target of the intersection module
 export NERO_IX_UNKNOWN_FLAT=0.2,3.5
 export NERO_SOA_RETURN_NO_NEED=1 NERO_SOA_LANE_BLOCKED=1 NERO_SOA_RETURN_CLEAR=1   # narrowweave_1026 (= returnshift_1026 fixed + the clear way back): returns / passes clear of standing objects
-export NERO_LC_ROUTE_GATE=1 NERO_LC_FIX_10819=1 NERO_LC_FRENET_ROOM=1 NERO_LC_STOP_COMFORT=1.0,1,2.0,1,0.5,0.5,0.5,0.85,0.5,2.0,0.6,1.0 NERO_LC_SHORT_WINDOW=1 NERO_LC_STOP_AT_TARGET=1.0 NERO_LC_FIX_11545=1 NERO_LC_MULTI_STOP_OFFSET=2.0 NERO_LC_MULTI_WAIT_CRAWL=2.5 NERO_LC_MULTI_YIELD_FRONT=1 NERO_LC_WAIT_COMFORT=1.0 NERO_LC_INCH_CLEAR=1.0 NERO_LC_DRIVABLE_DEDUP=1 NERO_LC_TRAILING_LIKELY=0.3 NERO_LC_MULTI_STAND_OFFSET=10 NERO_LC_MULTI_STAND_PREPARE=1 NERO_LC_DELAY_NO_ROOM=0 NERO_LC_MULTI_ROLL=1 NERO_LC_SIGNALLED_PREPARE=1 NERO_LC_MULTI_FRONT_HEADWAY=1 NERO_LC_CONT_SHORT_PREPARE=0.0 NERO_LC_CONT_FINISH=0.3,3   # streamjoin_1027 (replaces lcfinish_1027 / routelc_1026): route-required lane changes + joining a stream from the waiting place (lane change module)
 export NERO_CRUISE_CUTIN_YIELD=3.0,12,1.2,2.0,2.0,2 NERO_CRUISE_CUTIN_STEEP=40,90,3.0,6.0,2.5   # cutin_1027: obstacle_cruise eases off for a car squeezing in beside / just ahead, brakes for a car turning in from the side that can no longer stop (QUEUE CUT)
 export NERO_OSD_NOT_IN_WAY=3.0,1.1,30,0.2,0.3,1.0,0.5 NERO_CRUISE_YIELD_GAIN=0.2,0.5   # mergeahead_1027: obstacle_slow_down no longer slows for a moving vehicle that is not in the way (separating / keeping its lane beside), cutin_1027's squeeze yield brakes at its maximum only if that buys clearance (QUEUE SPD / CUTY)
 export NERO_CRUISE_CUTIN_EARLY=1.5,0.5,0.5,0.05,0.5,1.0,2.5 NERO_CRUISE_CUTIN_TAPER=0.1,0.05   # cutinyield_1027: obstacle_cruise's squeeze yield starts early and shallow for a faster car moving in from beside (measured against its own lane), and asks only the braking that buys clearance (no crawl for a car that passes and pulls away; QUEUE C56M)
@@ -131,7 +110,7 @@ export NERO_IX_SIGHT=70,1.5,2.0,0.8,0.4,3.0,12.0,0.5,0.5   # leftsight_1027: at 
 # give-way off (Ahmed 2026-11-01 13:5x: "turn off the giveway its not ready yet"): export NERO_SOA_CORRIDOR_GIVEWAY=6.0,12.0,0.3,1.0   # corridor_1027: static avoidance gives way to a car standing in / coming down the free width of a narrow street (keep right, wait or pass slowly, then go on)
 export NERO_SOA_PATH_FROM_EGO=0.1,0.3   # pathstep_1028: static avoidance never steps its plan sideways under the robot (a jump > 0.1 m or the robot > 0.3 m off starts the plan from the robot)
 export NERO_IX_CROSSING_HOLD=2.0,12.0,2.0,1.0,0.5,0.5,0.5,0.5,25,3.0,5.0,2.0   # crosshold_1028: at a stop-sign lane without a mapped crossing road, hold at the line while traffic is predicted across the robot's way
-export NERO_SOA_ROUTE_LC=28 NERO_LC_MULTI_HOLD_V=6.0,3.0   # lca_1028: a car parked near a lane end is left to the route's own lane change; a double change is held in lane while the strict check says unsafe
+export NERO_SOA_ROUTE_LC=28   # lca_1028: a car parked near a lane end is left to the route's own lane change; a double change is held in lane while the strict check says unsafe
 export NERO_SCSEL_FAR_STOP=0.72,0.8,0.7,0.45,1.0,5.56,2.4,0.5,0.65   # farstop_1028: a stop the comfort profile can still make is braked earlier and gentler; stops needing more keep today's braking
 export NERO_USB2_HUB=1   # usb2_hub (sensor kit sensing.launch.xml): run the external USB hub (PCAN, Xsens, Kingston) at USB 2.0; its USB 3 link jams the GNSS
 export NERO_SOA_PROJ_FAST=1   # trajgap_1028: static avoidance projects its NERO loops' points without copying the path per call (the same numbers; the five-fixes build fell under 5 Hz -> MRMs)
@@ -172,7 +151,7 @@ export NERO_DBT_VISIBLE_END=0.3   # parkghost_1102: perception detection_by_trac
 # bppstall_1103 (bppstall, QUEUE TRJ2, 2026-11-03): behavior_path_planner's cycle without per-call path copies (11-02 13:24-13:28: BPP at
 # 3-7 Hz in the 72467 -> 44311 street and at the 153664 lane-change hold -> trajectory-rate WARN -> emergency stops). The same numbers
 # (check mode: 0 mismatches). Needs the universe commit (BPP common + static avoidance + lane change). Rollback: comment this line out.
-export NERO_BPP_PROJ_FAST=1 NERO_LC_FRENET_REF_MEMO=1
+export NERO_BPP_PROJ_FAST=1
 # lidphase_1104 (QUEUE LIDPHASE / CONCATPHASE, 2026-11-04): the lidar concat node groups the four scans by their stamps (advanced
 # matching, offsets 0, +-0.04 s noise window per lidar) instead of by arrival. With the gPTP lock (nero-ptp4l-lidar, applied 11-04
 # 15:49) the four scans start together and group exactly; it also ends the next-scan pairing after a lost scan (car 11-04 17:0x:
@@ -232,9 +211,7 @@ export NERO_MERGER_UNKNOWN_HULL=0.64   # camwall_1110: perception object_merger:
 export NERO_DIAG_HZ=10   # diaghz_1111: localization + control: gyro_odometer, NDT initial pose, localization_error_monitor, the controller (MPC + PID force_update) and control_validator send each /diagnostics status at most 10 times per second, and at once whenever its level or message changes (a WARN / ERROR and its clearing are never held back; control_validator is held back only while every check is valid). /diagnostics was 600-1050 arrays per second; these six sent 657 of them. Unset / below 2 = as before. Rollback: comment this line out
 
 # mainlane_1111 (2026-11-11): main-road lane changes (ABLC able to run, SOA hand-off, terminal overrun, rear-gap rule without indicators)
-export NERO_ABLC_LANES=1 NERO_ABLC_CENTRE=1.0,3.0,20 NERO_ABLC_WAIT=3.0 NERO_SOA_ABLC_HANDOFF=1.0 NERO_ABLC_CROSS=0.3,0.0 NERO_ABLC_BLINK=1
-export NERO_LC_PASSED_CLEAR=0.8 NERO_LC_TERMINAL_OVERRUN=3.0,0.3,1,1.5,0.2 NERO_LC_R79_YIELD=0.3,1.0,1.0,4.0,3.0
-export NERO_LC_R79_REAR=1.0,2.0,1.0,1 NERO_LC_R79_SHIELD=1.0 NERO_LC_HOLD_COMMITTED=1
+export NERO_ABLC_LANES=1 NERO_ABLC_CENTRE=1.0,3.0,20 NERO_ABLC_WAIT=3.0 NERO_SOA_ABLC_HANDOFF=1.0 NERO_ABLC_CROSS=0.3,0.0
 
 # cpusafe_1112 (2026-11-12): two debug evaluators left out (universe launch switches). Both only publish metrics; nothing on
 # the car subscribes to them and the trip bags do not record them. Parked engaged car: processing_time_checker 6.1-6.3 and
@@ -250,15 +227,9 @@ export NERO_PROCESSING_TIME_CHECKER=0 NERO_PLANNING_EVALUATOR=0
 export NERO_TIME_HEALTH_LEAN=1
 
 # mainlane_1111u (2026-11-11): upstream planning fixes ported behind switches (needs mainlane_1111)
-export NERO_LC_FIX_10866=1 NERO_LC_FIX_11342=1 NERO_LC_FIX_11360=1 NERO_LC_FIX_12039=1 NERO_LC_FIX_13566=1
 export NERO_SOA_FIX_10669=1 NERO_SOA_FIX_10890=1 NERO_SOA_FIX_11106=1 NERO_SOA_FIX_11302=1 NERO_SOA_FIX_13008=1 NERO_ABLC_FIX_10669=1
 # in the code, not turned on yet: path-wide (they reach every module; simulated only on lane-change scenes):
 # export NERO_BPP_FIX_10989=1 NERO_BPP_FIX_12039=1 NERO_BPP_FIX_12576=1 NERO_BPP_FIX_11288=1
-# in the code, not turned on yet: cancels whose field case was never simulated (#12280 path miss: the 11-08 13:54 SOA14 MRMs, upstream ships it
-# disabled in its yaml; #11599 ego out of lanes after a re-engage mid-change):
-# export NERO_LC_FIX_12280=1 NERO_LC_FIX_11599=1
-export NERO_LC_ABORT_ROOM=4.0,2.0   # abortroom_1111: no lane-change abort into a current lane blocked within the abort return length while the hold can stop on the approved path (A); a stalled abort is cancelled (B) (93795 stuck behind a standing truck)
-export NERO_LC_GAP_AHEAD=1.0,3.0,0.5,0.5,0.5,6.0,0.25,0.3,1 NERO_LC_GAP_AHEAD_PREP=0.5,0.5,1.5,1 NERO_LC_GAP_AHEAD_KEEP=1 NERO_LC_APPROVED_PRED_FIX=1 NERO_LC_GAP_AHEAD_PACE=0.5,8.0,0.8   # gapahead_1112c: plan the gap behind a passing target-lane car while it is still coming, go as it passes (Ahmed 11-11 "plan it before the car is beside"); approved lane changes near a lane end re-checked with the true clock; an approved change behind the passer is paced in its lane (leave behind it) instead of held
 export NERO_SOA_SQUEEZE=0.3,0.6,1.4,0.8,40,8,1.5,4,1,10,0.65,1.0   # squeeze_1114b: where a still barrier and a standing car queued beside it narrow the way, static avoidance squeezes through: recognised as soon as the queued car is in range (on the other side, within 10 m of the barrier), centred in the gap from then (never under 0.3 m to a queued car), the corner's own outline instead of its one-pose box, 1.4 m/s beside the queued cars; moving cars keep RSS
 export NERO_SOA_ENVELOPE_CAP=0.5   # soa1_1116: static avoidance keeps an object's envelope at most 0.5 m past its CURRENT box + class buffer (stock: grow-only union / keep-if-inside up to 5x the box: 11-15 A1-A7 / B1 / B5 go-arounds and stops for parked cars)
 export NERO_SOA_FRAG_STAND=1.0   # soa1_1116: standing >= 1.0 s at NERO_SOA_AMBIGUOUS_FRAGMENT's stop while the approved line keeps the vehicle's hard margin (only the +0.1 m tolerance missing) releases the stop (the extra line could never become ready at a standstill: 11-15 B2 stood 12.6 s + 2 takeovers)
@@ -267,9 +238,6 @@ export NERO_SOA_DEFICIT_STOP=0.2   # soa2_1116: static avoidance, a NEED_DECELER
 export NERO_SOA_SIDE_RELEASE=1.0   # soaside_1116: soa2's wait for a car behind before an object (NERO_SOA_SIDE_LANE) also ends once that object has needed no shift for 1 s (15 Nov 14:44 fork pole: the robot stood for good)
 export NERO_SOA_DRIVABLE_MERGE_AHEAD=50   # lcstub_1115: static avoidance on a just-approved lane change: the soa14 lane merge also when the manager's overlap cut would chop the path ahead of the robot within 50 m (KRS change 1: a 5 m path stub -> -4.6 m/s2 brake for nothing)
 export NERO_SOA_ROUTE_LC_PASS=12   # lcpass_1115: static avoidance gives a car on the route-change side to the lane change only when a lane change can pass it (its near end >= 12 m past where the change zone starts); else it swings round it itself (King Rd South start, 11-04 15:09: a car at the right kerb where the left lanes begin -> the robot stood behind it for good)
-export NERO_LC_DRIVABLE_PREV_WIDE=1   # lcpass_1115: a lane change approved while static avoidance swings toward the change side keeps that swing's widened drivable area (no -4.2 m/s2 stop at the approval)
-export NERO_LC_QUEUE=2.0,2.0,1.0,3.0,0.3,1.0   # lcqueue_1116: at a lane end beside a slow target-lane queue (<= 2 m/s) the lane change is judged and driven at the queue's speed (behind the car ahead: 2 m + 1 s x v), only in front of a follower measured holding back (or none), stopping in its lane if that follower closes; sideways only when the change can finish (King Rd South start, 11-08 13:57: 34 s stand + takeover)
-export NERO_LC_INCH_BACK_STAND=0.3   # lcstand_1116: no pull-back bend in front of a STANDING robot (below 0.3 m/s): after a lane change is cancelled mid-move the robot no longer rejects every new lane-change path for a 10 deg kink (15 Nov 14:44 replay: 23 s)
 export NERO_MOT_STAND_HOLD=0.3,0.5,1,0.5,2,0.05,0.2,1,0.05,0.05,0.02,0.05,0.5,1.0,3,1.0,0.3,0.3,1,0   # trkstand_1115: perception multi_object_tracker: the PUBLISHED box of a standing vehicle (CAR / TRUCK / BUS / TRAILER, <= 0.3 m/s) is held from its own CenterPoint boxes (running estimate, centre gain >= 0.05, heading >= 0.02); detection_by_tracker refits no longer turn / shift it (11-08 replays: > 2 deg turns 7.7 -> 1.2 %, union reach 0.44 -> 0.23 m; closed loop: static avoidance active 42.4 / 30.0 -> 24.2 / 22.3 % of moving time, vehicle envelope / box 2.07 / 2.01 -> 1.64 / 1.49). Released at the first publish the car reads >= 0.5 m/s (its first motion keeps the car's time and place), on 0.2 m of forward box motion or 0.5 m of displacement; the held centre is moved to the car's whenever the car's is > 0.3 m nearer the robot or its path. Filter, association, speeds untouched (unset = the car). Rollback: comment this line out
 export NERO_MOT_CLASS_HOLD=3.0   # trkstand_1115 (with NERO_MOT_STAND_HOLD): a standing vehicle's class change between CAR / TRUCK / BUS / TRAILER is published only after 3.0 s (6.4 -> 0.58 flips per standing track-minute = the old tracker); a person / bicycle / UNKNOWN label is never delayed. Rollback: comment this line out
 # export NERO_MOT_CLASS_CAM=0.3,1.5,3,0.67,1.0,0,0.5,5   # trkstand_1115: OFF (code installed, inert): camera0's class witness for standing CAR / TRUCK / BUS and standing UNKNOWN -> vehicle (outline unchanged). Closed loop on the 11-08 trips it made static avoidance MORE active (19:01: 24.2 / 26.7 % lidar only -> 36.7 % with it; the same three episodes on every camera run) and added class flips (2.1 -> 2.5 per standing track-minute: it disagrees with the lidar class on ~90 tracks per trip), so it fails "the camera must never make the lidar-only numbers worse" (Ahmed 11-15 20:4x); next: cam-1. Do not uncomment without a new closed-loop proof.
@@ -285,19 +253,12 @@ export NERO_MOT_CLASS_HOLD=3.0   # trkstand_1115 (with NERO_MOT_STAND_HOLD): a s
 # Rollback: comment the line out (unset = the car).
 export NERO_IX_FOLLOWER_PATH=45
 export NERO_IX_SIGHT_EVIDENCE=0.5,1.0,0.3,0.5,1.0,1,35,0.3,5.0   # sightev_1115 (QUEUE SIGHTPH): the sight rule above takes as an unpublished car only what the lidar hits now: the grid's memory (trails of cars driving away, dropped parked cars) is no car, a blob at a place occupied before starts standing and gains no speed there, a near blob must move like a car, blobs matched best-first, standing objects explain their cells 5 s after they vanish
-# gapperf_1117 (10amimprovement 2026-11-16, QUEUE SETLOAD): the lane change candidate loop's lane-bound check and nearest index with the SAME
-# numbers, faster: the combined target-lane bound + lanelet2's own R-tree kept per (lanes, side) instead of rebuilt per path point; findNearestIndex by
-# position (the same index). 11-08 17:28: avoidance_by_lane_change worst 126 ms vs 219-239 ms (the car 134). Check mode (=2): 0 mismatches in 147,908 calls.
-# Start and check: launch.log `[NERO_LC_GEOM_FAST] 1 (1: target-bound R-tree kept per lanes ...` once, then `[NERO_LC_GEOM_FAST] totals mode 1` every 20 s.
-# Rollback: comment the line out (unset = as before).
-export NERO_LC_GEOM_FAST=1
 # sideperf_1117 (10amimprovement 2026-11-16, QUEUE SETLOAD): soa2_1116's side-lane check (does the planned body leave the lane) with the SAME answer,
 # faster: the lane polygon's edges indexed by bands, a winding number per footprint corner, boost's own call within 0.1 mm of an edge. 11-08 19:15:51:
 # static avoidance worst 56 ms vs 156-216 ms. Check mode (=2): 0 mismatches in 128,860 corners.
 # Start and check: launch.log `[NERO_SOA_SIDE_FAST] 1 (1: lane polygon edges indexed by band ...` once, then `[NERO_SOA_SIDE_FAST] totals mode 1` every 20 s
 # while the side-lane check runs. Rollback: comment the line out (unset = as before).
 export NERO_SOA_SIDE_FAST=1
-unset NERO_LC_FIX_12039   # setload_1117 (10amimprovement 11-17): the #12039 lane-change port off in the install set: at the 10-28 18:46 stop-sign turn (planning sim w18, 40 hogs) it alone kept lane_change_left / right running every cycle (set 6.3 / 6.9 Hz vs the car 6.7 / 7.2 / 6.8; off 7.1 / 6.7 = the car). Remove this line = #12039 on again.
 # ablcmover_1117 (10amimprovement 11-17; universe "feat(avoidance_by_lane_change): no target while moving"): an object off the lane centre is not a target of
 # avoidance by lane change while it has been moving continuously for >= 0.5 s (standing objects unchanged; a one-sample speed blip does not count). 8 Nov 19:12:13
 # the set changed lanes left around a car crossing and driving off ahead, away from the route's right lane (whole trip F6: 19:11 / 19:12 go-arounds gone, 19:10
@@ -351,22 +312,13 @@ export NERO_SOA_BLOCKED_PASS=0.2,1.4,0.1,30        # static avoidance: a corrido
 # hidden behind the escort needs 0 m/s2 (car: change started blind); no standing at a lane end (given up 87 m before it, re-route);
 # turn-in 5.6 deg at 20 km/h (car 11); cancel 0.15 m out and back in 3.2 s with no speed dip (car 0.93 m, 6.5 s); Izdihar trip on
 # lanelets e16 189.9 s (car 189.9 s), braking as the car, cost gate PASS. Rollback: comment a line out (unset = as before).
-export NERO_LC_COMMIT_ZONE=80,50,0                  # a route change to the LEFT waits until 80 m + 50 m per change before the end of its lane (keep right on long lanelets: one change 130 m, two 180 m)
-export NERO_LC_SIGHT=45,15,1.4,1.5,1,50,1,0         # no lane change until the target lane behind is seen far enough that a hidden car at max(45, limit + 15) km/h could brake at 1.5 m/s2 (1.4 s reaction, 1 s gap, at most 50 m); lean inside the own lane to expose it; once seen again it must stay seen 1.2 s; last field 0 = never change blind
-export NERO_LC_GIVEUP=10,3                          # no stand at a lane end: a route change still held (no safe gap / lane not seen) when the robot would now have to start braking for its waiting stop is given up; the robot keeps its lane and speed (the lean comes back to the centre first) and the route is planned again straight on from the next lane (two legs where the way back passes the same road); 3 s to get the new route, else it waits as before
-export NERO_LC_GRADUAL=0.5,0.3,0.6,4,20,40,10       # a gentler lane change first (the car's shape only where it does not fit or is not safe): used while every car behind in the target lane is >= 20 m and >= 4 s back, with >= 40 m of lane left (10 m for the last change of a sequence); the car's lengths, buffers and lane-end path unchanged
-export NERO_LC_GRADUAL_HEAD=5,7,9,12,14             # the gentle shapes are set by distance so the robot turns into the other lane at no more than 5 deg (then 7, 9, 12, 14 where the room is shorter); the car turns in at 11 deg at 20 km/h and 13-23 deg at low speed
-export NERO_LC_DRIVABLE_SIDE=1                      # an approved change may use the target lane where the map draws two lanes side by side with separate bound ways on the same nodes (junction pieces): no pull-back, no stop as the change finishes
-export NERO_LC_ABORT_SMOOTH=0.8,2.0,2.5,6,2,1.0,3.0,0.7,0.2,1   # a cancelled change returns smoothly at lane speed from where the robot will be 0.7 s along its path (gentle 0.8 m/s2 / 2 m/s3, 2.5-6 s; no new approval for 2 s after it); a cancel decided at once when waiting out the 0.6 s unsafe hysteresis would carry the robot past the point where its return still fits; the safety return within the car's 1.0 m/s2 lateral limit (no slow-down while returning) and used also when the gentle return would leave the lane
-export NERO_LC_HOLD_REACH=1.0,1.0                             # the hold for an unsafe approved change (stop on its path) only where the robot can stop at 1.0 m/s2 (+1 m) before that path takes its body out of its lane; otherwise no slow-down in front of the closing car
+export NERO_LC_GIVEUP=1   # mission_planner: a lane change that missed its last place asks for a new route on /planning/nero/lane_change_giveup (lane_change.param.yaml: missed_change); unset = it is not listened to
 
 # --- lcearly_1124 (24 Nov 14:38: early left signal 735 m before the lane left the route + MRM emergency stop at 20 km/h) ---
 # Planning sim, map e20, the car's own 390 tracked objects of 24 Nov: lane-change timing FAIL -> PASS (no left request / lamp on the
 # three-lane road), 0 MRM; prediction identical output, 2-3x cheaper (car estimate <= 60-75 ms/frame at the peak, was 243).
 # Rollback: comment a line out (each line alone = the car of 24 Nov for that part).
 export NERO_KEEP_RIGHT_CHAIN=4          # mission planner: keep right through parallel junction chains up to 4 sections deep (the right lane 2096573 -> 2118558 beside 2096571 -> 2118560)
-export NERO_LC_COMMIT_ROUTE=1,1,1       # lane change: commit zone from where ego's lane leaves the route (walk), a waiting change the zone holds is cancelled (recheck), the zone counted in metres where a change may start (free)
-export NERO_LC_IDS_CURRENT_FIRST=1      # lane change: lane-changing points carry {current, target}: the target lane's speed bumps / stop lines / crosswalks / lights stay visible to the velocity planner during the change
 export NERO_MBP_REF_TRIM=1              # map_based_prediction: no copies of cached reference paths, each cut to what the predicted path reaches (identical output)
 export NERO_MBP_LANELET_FAST=1          # map_based_prediction: current-lanelet search without per-segment / per-candidate allocations (identical output)
 # jetson-eff 2026-12-12 (12-10 19:40 MRM EMERGENCY_STOP x2: map_based_prediction 94-242 ms among parked cars at 74110/42226, lanelets
@@ -393,12 +345,6 @@ export NERO_OSD_CLOSE_LEAD=0.3                # obstacle_slow_down: a vehicle wh
 # container ends (exit 0). Start: launch.log `[NERO_PLANNER_MAP_EAGER] route handler built at map arrival`. Rollback: comment out.
 export NERO_PLANNER_MAP_EAGER=1
 
-# --- stops_1125 (the robot stood for good with no reason shown where a route needs two lane changes it cannot fit: U-turn 2118496 3/3, W1 2096795) ---
-# Planning sim on set1125: 23 Nov U-turn and W1 on e23 stuck 29 s -> drive on (give-up + re-route); must-keeps and the final e23 trip unchanged.
-# Rollback: comment a line out.
-export NERO_LC_GIVEUP_NOFIT=1   # stops 2026-11-25: a route change whose due changes cannot fit before the lane end is given up at once (re-route straight on), any speed
-export NERO_LC_PREV_LANES_FIX=1   # stops 2026-11-25: the lane change module compares its previous BACK current/target lanes too (upstream compares each with itself), so a re-route refreshes the target lanes
-
 # --- stops2_1125 (junction stops never named their object in any capture: the module loggers never reach /rosout) ---
 # Planning sim: car vs set identical (same stops, 0 MRM, out24 on e23 449.3 / 448.7 s); log only. Rollback: comment a line out.
 # stops-2 (2026-11-25, batch JXFOLLOW): junction stops say what they stop for. LOG ONLY: one line per stop through the planner
@@ -422,16 +368,10 @@ export NERO_SOA_PARKED_HOLD=0.2,0.2,1.0   # static_obstacle_avoidance: a standin
 # (unset = the car exactly; each line is independent).
 export NERO_SOA_CROSSWISE=60,3.0,0.5,12,0.5,12,1.5   # behavior_path_planner static_obstacle_avoidance: a vehicle standing crosswise (>= 60 deg) at the kerb of ego's lane, still >= 3 s (the next car of a row within 12 m: >= 0.5 s), is a target passed on the lane side; return held 12 m past it; passed at <= 1.5 m/s (7th field = DECISIONS PARKROW-PASS)
 export NERO_CRUISE_KERB_TOWARD=1                     # motion_velocity_planner obstacle_cruise NERO_CRUISE_KERB: a vehicle standing across the way (>= 45 deg to the path) starts only when its box is nearer the path than where it stood
-export NERO_LC_GIVEUP_DUE=1                          # behavior_path_planner lane_change NERO_LC_GIVEUP: only a change due before the end of ego's lanes is given up
-export NERO_LC_GIVEUP_GOAL_NEAR=100                  # lane_change NERO_LC_GIVEUP: the goal blocks a give-up only when its section starts within 100 m of route after the end of ego's lanes
-# NOT in this package (DECISIONS PARKROW-LC): NERO_LC_SIGHT_LEAN_FOLLOWER=1 (the code is in patch 0007; unset = the car)
 # turnentry_1126 (nerostation/turnentry, 2026-11-26): append to autoware_launch/config/nero/nero_switches.sh. Rollback: delete these lines
 # (unset = the car exactly; each line is independent).
 export NERO_SOA_TURN_ENTRY_ROOM=1.6        # behavior_path_planner static_obstacle_avoidance: a right (left) turn lanelet's outer bound is moved out 1.6 m over its first 10 m (+4 m taper) when the approach lane has a neighbour lanelet on that side and that band is >= 95 % covered by other map lanelets (a car parked at the turn's inner corner, 26 Nov 16:04 3f8b)
 export NERO_SOA_FRAG_COMFORT=1.0,1.0       # behavior_path_planner static_obstacle_avoidance NERO_SOA_AMBIGUOUS_FRAGMENT: the stop for a carried vehicle re-rated while the robot moves is put no nearer than the -1.0 m/s2 / 1.0 m/s3 stopping distance when that still ends before the vehicle (else the firm -2.0 stop as today; 26 Nov 16:05:09 3abf)
-# lcstream_1127 (nerostation/lcstream, 2026-11-27): append to autoware_launch/config/nero/nero_switches.sh. Rollback: delete this line
-# (unset = the car exactly).
-export NERO_LC_STAND_PASSER=1.0   # behavior_path_planner lane_change: below 1.0 m/s (a near stand at a lane end) a frenet candidate is judged on the approved check's rebuilt prediction (NERO_LC_APPROVED_PRED_FIX), NERO_LC_GAP_AHEAD takes no passer whose front is still behind the robot's rear, and a passer already beside / ahead is judged past GAP_AHEAD's 6 s choosing horizon (26 Nov 16:09:00.67: approved with c6fd closing at 6.2 m/s from behind, held, crept, cancelled -> takeover)
 # turnenv_1127 (nerostation/turnenv, 2026-11-27): append to autoware_launch/config/nero/nero_switches.sh. Rollback: delete these lines
 # (each independent; unset = the car exactly). Needs turnentry_1126's NERO_SOA_TURN_ENTRY_ROOM for the third line to act.
 export NERO_SOA_OWN_ENVELOPE=1          # behavior_path_planner static_obstacle_avoidance: a vehicle standing skewed to the path is enveloped by its own box + envelope_buffer_margin, its kept envelope is the hull of the union (no path frame), instead of a box aligned with the path pose nearest it that grows as the path turns (26 Nov 16:04 3f8b: corner read +0.74..0.97 m into the turn for +0.35 + 0.1)
@@ -458,55 +398,6 @@ export NERO_CRUISE_KERB_ONCOMING=30,0.5
 # behavior_path_planner dynamic_obstacle_avoidance (launched by kerbcruise's autoware_launch params): the lean as a path shift (no drivable-area cut), one lean at a time (none where another module
 # already shifts the path), the lean keeps 0.3 m to the own lane's other bound; logs [NERO_DOA]. Unset = the module registers nothing (inert).
 export NERO_DOA_PATH_LEAN=0.3,0.05,2.0
-# lcwaitcost_1127 (behavior_path_planner lane_change): the candidate search while waiting at a lane end beside a stream, without
-# deep copies (exact: the same candidates, verdicts, chosen path and stop point). 0 / unset = the car; 2 = + check counters.
-export NERO_LC_WAIT_FAST=1
-# lcjitter_1128 (behavior_path_planner lane_change), on top of lcwaitcost_1127 (NERO_LC_WAIT_FAST=1):
-# - NERO_LC_RSS_FAST=1: port of upstream #13059 (the ego footprint per prediction and time shared across the objects of one safety
-#   check, a bounding-box broad phase before both polygon intersection tests): exact (the same polygons, verdicts and debug entries);
-#   2 = + check counters. 0 / unset = the base.
-export NERO_LC_RSS_FAST=1
-# - NERO_LC_FRENET_STAND=<pos m>,<yaw rad>: a SETTING of NERO_LC_FRENET_CACHE: while the robot stands, frenet candidates are reused
-#   while ego's pose (and the previous path, the transient lengths) stays within 2 cm / 2 mrad of their build and every other input is
-#   identical; never in the cycle after a safe verdict (the approving cycles build fresh; needs NERO_LC_MIN_SAFE_CYCLES >= 2).
-#   ,1 as a third field = check mode (decides on a fresh build, compares). Unset = the base (the exact key only).
-export NERO_LC_FRENET_STAND=0.02,0.002
-# - NERO_LC_FRENET_DIST_MEMO=1: the frenet generation's terminal distance / arc lengths shared by the prepare metrics with a bit-identical
-#   start pose within one search (exact; 2 = + check counters). 0 / unset = the base.
-export NERO_LC_FRENET_DIST_MEMO=1
-# - NERO_LC_LEAVE_SHARE=1: R79 and the gap-ahead share the "first predicted pose that leaves the current lanes" test per pose within
-#   one safety check (exact; 2 = + check counters). 0 / unset = the base.
-export NERO_LC_LEAVE_SHARE=1
-# - NERO_LC_TAIL_LAZY=1 (Fable): path-shifter candidates built without the 300 m target-lane tail past the lane-changing end; the tail (the same
-#   points for every candidate on one centerline) is computed once and appended to the candidates that leave the search (exact; 2 = check:
-#   the base candidate decides, both compared). Needs NERO_LC_WAIT_FAST >= 1 and NERO_LC_FIX_13566=1. 0 / unset = the base.
-# NOT ON in lcjitter_1128: exact (check mode 0 mismatches) and the lane change's path-shifter search cheaper (dense 4 hogs PS p95 51.7 -> 39.4 ms),
-# but the load gate f24_road (371 objects, 4 hogs) regressed avoidance_by_lane_change p95 9.1 -> 23.2 ms (1128-025513 vs 030034 with it off):
-# QUEUE row LCTAILABL-1128. Leave unset until that row is done.
-# export NERO_LC_TAIL_LAZY=1
-# lcwaitcost3_1128 (behavior_path_planner lane_change), on top of lcjitter_1128 (NERO_LC_WAIT_FAST=1 and the lcjitter lines):
-# every line exact (check mode 2 = the base value decides, the fast one compared bit for bit, counters at exit). 0 / unset = the base.
-#
-# - NERO_LC_TAIL_LAZY=1 (lcjitter_1128, Fable; in lcjitter's code, switched ON here): path-shifter candidates built without the 300 m
-#   target-lane tail past the lane-changing end; the tail (the same points for every candidate on one centerline) appended to the
-#   candidates that leave the search. lcjitter left it off for an avoidance_by_lane_change load-gate regression that lcwaitcost3 traced
-#   to an avoidance_by_lane_change knife edge on f24_road (1 run in 13, with or without this switch; no lane change search runs there):
-#   QUEUE LCTAILABL-1128 / ABLHOT-F24.
-export NERO_LC_TAIL_LAZY=1
-# - NERO_LC_ARC_NOCOPY=1: the frenet generation's calc_limit distance per trajectory group without motion_utils' whole-path copies
-#   (calcLongitudinalOffsetToSegment copies the container to read two points); the end's segment / offset once per search.
-export NERO_LC_ARC_NOCOPY=1
-# - NERO_LC_TL_POSE_MEMO=1: the target lanelet's front / back poses of the shared arc length to the target lanelet built once per search
-#   (was: per prepare metric, a centerline copy + two getLaneletAngle scans each).
-export NERO_LC_TL_POSE_MEMO=1
-# - NERO_LC_TAIL_BOUND=1 (needs NERO_LC_TAIL_LAZY=1): a lazy candidate's footprint-vs-bound test reads the centerline's per-knot flags
-#   for its last knots (they are the centerline's knots) instead of testing them again.
-export NERO_LC_TAIL_BOUND=1
-# - NERO_LC_COLL_FAST=1 (Fable, lcwaitcost3): the per-candidate safety check (is_colliding's RSS step loop, the collided-box-in-lanes
-#   tests, R79 / gap-ahead lane-leave tests, uuid strings) without building / testing what a separating-axis proof (>= 1 mm) already
-#   decides, with shared in-lanes answers and the early verdict; every debug entry field kept. Needs NERO_LC_RSS_FAST=1 for parts 1, 3, 4.
-#   2 = check (the base decides, polygons / verdicts / every debug field compared). An optional ",<mask>" selects parts (default 63).
-export NERO_LC_COLL_FAST=1
 # joinoff_1128 (behavior_path_planner start_planner + planner_manager): join the lane from a stand off its centre line with a planned
 # path, not a controller swing. Each line independent; delete a line = the base for that part. No autoware_launch parameter changes.
 # - start_planner from 0.5 m off the lane centre (replaces th_distance_to_middle_of_the_road 2.0); below 2.0 m it owns the start only
@@ -554,55 +445,30 @@ export NERO_IX_FIX_10626=1
 # the lean and only going when the car behind shows a yield". Planning sim on fixes-2026-11-29, e40: the lean out and back while a change waits ->
 # one lean to body 0.25 m inside the line, held, the crossing after a seen yield or a clear gap; the give-up re-route that stood in the fast lane (#11)
 # -> carries on in its lane; keep right between two U-turns 406 m apart (#16) -> stays in the left lane.
-# Rollback: delete these lines (each unset = the car exactly as before); step 1 only = NERO_LC_WAIT_STEADY=1 and no NERO_LC_YIELD_SEEN line.
-export NERO_LC_WAIT_STEADY=2       # lane_change: a wanted change leans once (<= 3 deg) to body 0.25 m inside the line and holds it until it crosses / gives up; centre (lamp only) while a car is 8 m behind .. 8 m ahead beside it, a car closes without a yield, or the lane behind is not seen
-export NERO_LC_YIELD_SEEN=3.0,0.5,1.0,5.0,1.0  # lane_change: no approval while a closing car behind in the target lane within its speed x 3 s + 5 m has not slowed >= 0.5 m/s2 or opened its gap over 1 s; a car speeding up >= 1 m/s2 is judged on its speed in 3 s
-export NERO_LC_SIGHT_BESIDE=1      # lane_change NERO_LC_SIGHT: trace only target lanelets beside / behind ego and lanes leading in within 60 m of way (not where the route folds back)
+# Rollback: delete these lines (each unset = the car exactly as before).
 export NERO_KEEP_RIGHT_GAP=500     # mission_planner: a left / U-turn landing and the next manoeuvre needing that inner lane within 500 m along one lane: keep the route's own lane
 export NERO_KEEP_RIGHT_EARLY_FB=1  # mission_planner NERO_KEEP_RIGHT_EARLY: every inner lane of a change chain moved early stays in the route (the change is tried early, never forced)
 export NERO_KEEP_RIGHT_EARLY_WP=1  # mission_planner NERO_KEEP_RIGHT_EARLY: no right change moved back before the lane-change give-up's waypoint lane
-# NOT on (built, Ahmed decides; /work/ahmed/lcturn/FABLE_C1.md): NERO_LC_SLOW_CHANGE=2.2 (lane_change: slow <= 1.0 m/s2 for a change only standing vehicles hold,
-# give-up held while it fits and the re-route is expensive). PARKROW-LC option (c) = NERO_LC_SIGHT 8th field (release after N s standing): Ahmed's decision.
 # --- lclate_1130 (mission_planner + behavior_path_planner lane_change; QUEUE KRUTURN-1129 / LCLATE-1129 / LCSOAQ-1130 / LCWAITUT-1122; on top of lcturn_1129) ---
 # Ahmed 29 Nov drive C: #3-#5 19:29 (keep right put the robot in the right lane before U-turn 1114913: two changes in 52 m, three stands,
 # takeover) and #8 "too late" 19:38 (the change toward the last U-turn asked only 130 m before the lane end in a busy lane). Planning sim on
 # the car + lcturn_1129, e40: keep right no longer lands the robot outside the lane the U-turn needs (one change, no stand).
 # Rollback: delete the export line (unset = the car + lcturn_1129 exactly as before).
 export NERO_KEEP_RIGHT_LANDING=1      # mission_planner keep right: no outer parallel junction piece when a lane the route needs further in (U-turn / left turn) comes within its commit zone after the landing
-# NOT on (built in the same code; /work/ahmed/lclate/DELIVERY.md; each fails the planner cost gate on S5 as written, see there;
-# the first two are turned on by lclate2_1130 below with its cost cut, the third stays off):
-#   export NERO_LC_COMMIT_ZONE=80,50,150  # #8 "too late": lane_change commit zone + 150 m while a moving car is centred in the target lane (4 of 5 sim runs in
-#                                         # the middle lane before the U-turn queue; car + lcturn 0) - lane_change_left p95 +11.9 ms while the early change waits
-#   export NERO_LC_BUSY_CLEAR=60,6        # with it: no approval / lamp / lean over a static-avoidance shift within 60 m; 6 s yield window in that early part
-#   export NERO_LC_GIVEUP_DEADEND=1       # lane_change NERO_LC_GIVEUP: no give-up into a map dead end (19:37:53: 3 s without a lamp) - keeps the change searching
-#                                         # at the dead end (same per-cycle cost; whole-run p95 +4.8 ms vs the sim's idle after the refused give-up)
 # --- lclate2_1130 (mission_planner + behavior_path_planner lane_change; QUEUE LCLATE-1129 / LCUTURNL-1130; on top of lclate_1130) ---
 # Ahmed 30 Nov ~12:1x "it should do the uturn form the left lane not use the middle lanelt to do that": map e40 lets U-turn 2123447 (the
 # last one home) be entered from the middle lane's piece 2124014; the route took it (one change fewer). Planning sim (DELIVERY.md
 # /work/ahmed/lclate-2): the route now enters it from the left lane's 2124012 (two left changes); the only U-turn on e40 / e23 it changes;
 # S5 at 4 hogs 9.1 Hz, 0 MRM. Rollback: delete the export line (unset = lclate_1130 exactly: the U-turn from the middle lane).
 export NERO_MISSION_UTURN_INNER=1      # mission_planner: a U-turn the map lets be entered from several lanes is taken from the leftmost lane
-# NOT on (built in the same code, /work/ahmed/lclate-2/DELIVERY.md): the busy-lane early change with its cost cut - passes the no-load cost
-# gate without the U-turn rule (lane_change_left p95 +0.8 ms) and reaches the middle lane at ~130 m in 6 of 6 S5 runs, but with two
-# changes due it drops the planner to 6.7 Hz with 3 MRMs at the car's load (S5, 4 hogs):
-#   export NERO_LC_COMMIT_ZONE=80,50,150 NERO_LC_BUSY_CLEAR=60,6   # (lclate_1130's lines above)
-#   export NERO_LC_BUSY_HOLD=10           # lane_change: a gap in the busy lane no longer withdraws the early request
-#   export NERO_LC_BUSY_SEARCH=1,1,2,1    # lane_change: the early wait's search cost (rotate / one tail per segment / every 2nd / skip under holds)
-#   NERO_BPP_ABORT_KEEP_SOA=15 (branch lclate2/fb, not in this code; QUEUE LCABORTSOA-1130), NERO_LC_GIVEUP_DEADEND=1 (stays off).
 # --- lcuturnl_1130 (behavior_path_planner lane_change + planner_manager + static avoidance; QUEUE LCUTURNL-1130 / LCABORTSOA-1130 /
 # LCLATE-1129; on top of lclate2_1130) ---
 # 29 Nov #8 "too late" / "it wanted to start switching lanes to the uturn", the last U-turn home (2123447), now from the LEFT lane (Ahmed
 # 30 Nov; he deletes lanelet 2124014 on the car's map himself): the second change (middle -> left) has to join the U-turn queue. Planning
 # sim (/work/ahmed/lcuturnl/DELIVERY.md; e40 without 2124014, and e40 + NERO_MISSION_UTURN_INNER): beside a crawling U-turn stream whose
 # drivers stop for the waiting robot (scene qw) the READY base stands at the lane end for good; with these lines it joins in front of the
-# driver who stopped. Rollback: delete the export lines (unset = lclate2_1130 exactly; NERO_LC_QUEUE back to lcqueue_1116's line above).
-export NERO_LC_QUEUE=3.0,2.0,1.0,3.0,0.3,1.0,3.2,40   # lane_change (lcqueue_1116's rule, replaces its line above): queues up to 3.0 m/s (the field's U-turn queue crawls 2.1-2.8 m/s); an approved join stays under the rule while the car ahead is within 40 m (new 8th field)
+# driver who stopped. Rollback: delete the export line.
 export NERO_BPP_ABORT_KEEP_SOA=15 # planner_manager + lane_change + static avoidance (Fable): an aborting / failing lane change does not take static avoidance's shift with it (LCABORTSOA-1130)
-# NOT on (built in this code, DELIVERY.md):
-#   export NERO_LC_LEAD_FOLLOW=11.5   # lane_change: plan a change behind the slowest target-lane car in reach - earlier joins (2 m/s queue: first change at
-#                                     # 75 m instead of 43 m) but one approve-then-abort out-and-back (0.85 m) behind a car braking to join a standing queue (a4k)
-#   the busy-lane early change (NERO_LC_COMMIT_ZONE=80,50,150 NERO_LC_BUSY_CLEAR=60,6 NERO_LC_BUSY_HOLD=10 NERO_LC_BUSY_SEARCH=1,1,2,1): 8.9 Hz,
-#   0 MRM at 4 hogs on S5 with this package, its no-load gate / copy-map load / must-keeps with it ON not run yet; NERO_LC_GIVEUP_DEADEND=1.
 # --- ixbehind_1130 (behavior_velocity_planner intersection module; QUEUE IXBEHIND-1129 / IXOPPLEFT-1129; on top of lcuturnl_1130, or
 # alone on the car: the module is the car's d041424d2 in both) ---
 # 29 Nov 17:34:34 #5 (drive B's only field hard brake, -3.76 m/s2): at the side road's right-turn merge into the robot's exit (2118563 ->
@@ -620,20 +486,6 @@ export NERO_IX_NO_REONSET=2.0,0.5   # intersection module (port of upstream #112
 # (ix1 left_fast: no hard row, same stand place) - it softens / moves a stop for a REAL crosser, so it stays off by the rule
 # "never a softer brake".
 
-# ---- lcfinish2_1201 (lcfinish-2, 2026-12-01; on top of ixbehind_1130 / lcuturnl_1130; QUEUE LCLATE-1129, LCABORTSOA-1130) ----
-# 29 Nov 19:38:11 #8 "too late" (the last U-turn home 2123447, Izdihar e40): the change toward the U-turn was asked only at the commit
-# zone (130 m) in a busy middle lane, met the U-turn queue and was given up 65 m out; the robot stood beside the queue -> takeover. With
-# Ahmed's edit (2124014 deleted) the S5 road ends at the U-turn, so the changes must be made before the queue. Planning sim
-# (/work/ahmed/lcfinish-2/DELIVERY.md): S5 (the car's 10 Hz record of 19:36:30-19:38:31) reaches the middle lane before the queue in 8 of
-# 11 runs (READY base 2 of 5); free lanes keep the car's 130 m zone (22 Nov LCEARLY); the held-lean stress set unchanged (0 out-and-back).
-# Rollback: delete the export lines (unset = ixbehind_1130 / lcuturnl_1130 exactly).
-export NERO_LC_COMMIT_ZONE=80,50,150   # lane_change commit zone (replaces the line 80,50,0 above): + 150 m while the target lane is busy (a moving car centred in it), free lanes keep 80 m + 50 m per change
-export NERO_LC_BUSY_CLEAR=60,6         # lane_change: in the busy extension's early part (lane end beyond the base zone) no change over an earlier module's shift (static avoidance passing a parked car) and a 6 s closing window behind
-export NERO_LC_BUSY_HOLD=10            # lane_change: the busy extension stays on until the target lane has been free for 10 s (no cancel of the waiting change in the first gap)
-export NERO_LC_BUSY_SEARCH=1,1,4,1     # lane_change cost cut in the busy extension's early part only: one prepare duration per cycle after an unsafe search, one tail per segment, a search every 4th cycle while unsafe, 1 of 4 under a count-restarting hold (all hold UNSAFE only)
-export NERO_LC_LEAN_CARRY=1.0          # lane_change: a waiting change's held lean (lcturn_1129's NERO_LC_WAIT_STEADY=2) survives planner_manager re-creating the change when another module is approved (sim: the lean dropped 0.72 m in one cycle -> -2.6 m/s2)
-# NOT on (built in this code, DELIVERY.md): NERO_LC_LEAD_FOLLOW (lcuturnl) + NERO_LC_LEAD_BRAKE=1.0 (a braking target-lane leader predicted
-# to stand): a4k's approve-then-abort gone, r_a4k keeps one (0.78 m) -> off; NERO_LC_GIVEUP_DEADEND (G4, lclate): see DELIVERY section 5.
 # --- xhead_1129 (motion_velocity_planner mv_run_out = upstream's motion_velocity run_out (44d8ba9d8) for VEHICLES crossing / pulling out toward the path; XHEAD-1128) ---
 # Planning sim iz_e23nsl, XRUN junction (23 Nov #10) family: collision course CONTACT + AEB -> comfort slow-down + stop, gap 2.7 m, no AEB; PET ~1 s hard stop
 # -> slow-down, no stop. Persons / bicycles stay with behavior_velocity run_out. Rollback: delete the 5 lines (unset = not launched = as before).
@@ -668,20 +520,9 @@ export NERO_MVRO_PRIORITY_UNSIGNED=1        # mv_run_out: at an unsigned junctio
 # ix_fxn c60_t7_p0 a stop without planning factor (motion_velocity_planner output, at the lane_change module's start) lasted 4-6 messages
 # (2-3 hard rows) in 3 of 3 runs with it ON vs 1-2 messages (0-1 hard row) in 4 of 4 with it OFF: not explained yet (QUEUE IXPOLYIDX-1130).
 export NERO_CAMERA0_RECT_GPU=1   # cam0gpu_1130: camera0_rect converts + rectifies the front_wide UYVY frame on the GPU (one fused kernel), byte for byte the CPU output; 3.5 -> 0.1 % of total CPU; unset = CPU path (CPU job 2026-11-30)
-# --- lcfinish3_1201 (behavior_path_planner lane_change; QUEUE LCLATE-1129 #8 "too late", 29 Nov drive C 19:38) ---
-# The busy-lane early change (lcfinish2_1201) was undone by a car behind measured only at its current speed (a car speeding up from
-# behind, or seen < 0.5 s: approved, aborted 2 s later = an out-and-back) and held 15 s while static avoidance's shift already moved the
-# robot TOWARD the target lane round the angle-parked row (the gap closed meanwhile). With both lines: S5 (the car's 19:36 bag) middle
-# lane before the U-turn queue in 9/10 runs per map (lcfinish2_1201 8/11), first-change approve-then-abort 3/11 -> 1/7.
-# Rollback: delete the lines (unset = as shipped before).
-export NERO_LC_REAR_ACCEL=0.8               # lane_change: a target-lane car behind speeding up >= 0.8 m/s2 (least squares over 1 s, its first 0.2 s skipped) is predicted speeding up (<= 2.5 m/s2, 3 s, <= 13.9 m/s), never let out by R79 / read as yielding; a car behind seen < 0.5 s holds the approval
-export NERO_LC_BUSY_TOWARD=0.3,0.2          # lane_change: the busy-lane early change (first of >= 2 changes due) is not held by NERO_LC_BUSY_CLEAR while the previous module's path is shifted >= 0.3 m TOWARD the target lane and nowhere > 0.2 m away; the module's own checks decide
-# NOT on (built in this code, lcfinish-3 DELIVERY.md): NERO_LC_LEAD_QUEUE=2.0 (+ NERO_LC_LEAD_FOLLOW=11.5, NERO_LC_LEAD_BRAKE=1.0): pass the
-# placed queue scenes (r_a4k's 0.78 m out-and-back gone) but on the car's 19:37 bag replay (S5b) they led to contacts with the recorded
-# slow queue car a584 (2 of 3 runs) and, with REAR_ACCEL, a 12 s stand at a U-turn exit (ls_uturn) -> QUEUE LCLEADBRAKE-1130.
-# NERO_BPP_REF_PREV_DRIVEN=1 (behavior_path_planner_common / planner_manager: the reference path behind ego keeps the predecessor ego drove
+# NOT on: NERO_BPP_REF_PREV_DRIVEN=1 (behavior_path_planner_common / planner_manager: the reference path behind ego keeps the predecessor ego drove
 # at a junction exit; removes the factor-less brake jab of MVPNOFACTOR-1201 on ix_fxn but moves the junction arrival onto a fast crosser
-# -> the junction batch decides). NERO_LC_GIVEUP_DEADEND=1 stays off (qw0 stuck 2/2).
+# -> the junction batch decides).
 # --- ixfinish_1201 (behavior_velocity_planner intersection + behavior_path_planner; QUEUE IXPOLYIDX-1130, BSPASS-1130) ---
 # 29 Nov drive B #5 17:34:48 (the field's only hard brake of drive B, -3.76): the intersection module stopped the robot at the line for a
 # car joining BEHIND it, because its ego-lane polygon started up to 8 m behind the robot (the index was taken on the wrong path; upstream
@@ -698,29 +539,12 @@ export NERO_IX_POLY_IDX=1                   # intersection: the ego-lane polygon
 # the knife edge (lone kr_trip draw 1201-202353: path stays <= 0.14 m, no MRM), every behavior_path_planner must-keep unchanged.
 # Rollback: delete the line (unset = upstream).
 export NERO_BPP_ROOT_RESET_HOLD=1           # behavior_path_planner: no candidate module is promoted in the cycle a succeeded lane change resets the root lanelet
-# NOT on (built in this install, ixfinish DELIVERY.md): NERO_BS_AHEAD_SKIP (blind_spot: a vehicle wholly ahead of the robot's front is not a
-# target; it also shortened a real passer's hold 0.3-0.4 s: QUEUE BSLEAD-1129). NERO_BPP_REF_PREV_DRIVEN (lcfinish3_1201's built_off_bpp/,
-# not in this install) stays off: without the jab the robot meets fast crossers at full speed (QUEUE IXAPPROACH-1201, DECISIONS IXAPPROACH).
-# --- lc2check_1201 (behavior_path_planner lane_change + planner_manager; QUEUE LC2CHECK-1201, LCLEANCONT-1201) ---
-# 29 Nov drive C #8 / #7 (the last U-turn home) and Ahmed's held-lean bar ("holding the lean and only going when the car behind shows a
-# yield"; an approve-then-abort is an out-and-back). (1) The second change (middle -> left) was approved on the candidate check and the
-# approved path's own check called it unsafe 0.8-1.2 s later -> abort (~1 in 4 S5 runs, every stack): the approved check re-reads the car
-# behind every cycle and NERO_LC_R79's speed-up clause read a 0.6 m/s dip in its reported speed as speeding up; the abort RSS then failed
-# at the clipped last pose. With NERO_LC_APPROVE_CHECK the path about to be approved must pass the approved path's check now (same
-# function, same data) and a preview of what that check reads within the next second (the car behind at its recent peak speed + its
-# rise; R79's approved form at the leave or the abort RSS at the end of the change). The approved / abort check itself is unchanged.
-# Rollback: delete the line (unset = as shipped).
-export NERO_LC_APPROVE_CHECK=1,0.0,1.5      # lane_change: an approval must pass the check the approved path is held to (now and previewed 1 s)
 # (2) The held lean dropped for 1-2 cycles when the waiting change was re-created (static avoidance's 0.10 m re-plan displaced the waiting
 # change for one cycle, then the re-created change's first cycle returned the previous path): the path 0.8 m from the leaning robot ->
-# a factor-less -2.8. NERO_LC_LEAN_CARRY's 2nd field = 1: the re-created change outputs the carried lean from its first cycle;
+# a factor-less -2.8.
 # NERO_BPP_LEAN_CHAIN: in the displacing cycle the waiting change runs on static avoidance's output (its stops and speeds kept).
-# Rollback: NERO_LC_LEAN_CARRY back to 1.0 (lcfinish2_1201's line above) and delete NERO_BPP_LEAN_CHAIN.
-export NERO_LC_LEAN_CARRY=1.0,1             # lane_change: (replaces the 1.0 above) the carried lean also in the re-created change's first (IDLE) cycle
+# Rollback: delete NERO_BPP_LEAN_CHAIN.
 export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting lane change displaced by static avoidance's waiting request runs on its output
-# NOT on: NERO_LC_LEAD_QUEUE / LEAD_FOLLOW / LEAD_BRAKE (lcfinish-3, LCLEADBRAKE-1130: see lc2check DELIVERY section 4);
-# NERO_LC_SIGHT unchanged (LCSIGHTFIRST-1201: no view cap / hidden-car speed removes the late-seen car's abort without making the change
-# impossible at 20 km/h; the fix is KEEPRIGHT-2's per-cycle rear-view meter).
 # --- lidar range (2026-12-02, mac/app-74; Ahmed: "see the drivers ... for the airys and the fairys and consider the right thing to do
 # for lidar ranges fix them then apply") ---
 # The top lidar's driver (drivers fairy_nebula_driver) was copied from the side lidars' and cut every return at the side lidar's
@@ -742,51 +566,8 @@ export NERO_AIRY_RANGE_CROP=off            # side Airys: whole range (body self-
 export NERO_AIRY_AZ_TRIM=1                 # airytrim_1210 (LIDARRANGE): side Airys: one azimuth trim per channel (sensor kit config/airy_az_trim.yaml, fitted against the top lidar's ground; the road the Airy sees 30 m ahead / behind was up to 33 cm off); needs airy_nebula_driver horiz_trim_centideg; unset = no trim
 export NERO_AIRY_HANDLE_MASK=1                     # izpark-16 2026-12-20 (needs universe izpark-16 + this launch; Ahmed 12-17: "build the filter and make sure its only the handle and doesnt remove other things"): right Airy only: the near weak return filter drops the right door handle's lone dots (beam through the handle, < 2.2 m behind, intensity <= 20, <= 8 on those beams in the frame, nothing else within 0.3 m); the parking planner took each for an obstacle (no self-park 12-14 18:55, 12-16 12:38 / 21:14). Real objects keep every return (node test: person, child, leg, stick, post, rod, cat, box, bin, wall). Re-check when the handle, the door or the right Airy moves. Sensing only. Rollback: comment out
 export NERO_AIRY_HANDLE_PARK_ONLY=1                 # izpark-17 2026-12-21 (needs universe izpark-17 + this launch + NERO_AIRY_HANDLE_MASK + NERO_PARK_HAZARD; Ahmed 12-20: "can the filter be applied only during parking and it lifts off when not in parking because im concerned it will effect lane changing"): the handle filter acts only while the robot parks into a registered spot: Parking scenario with the parking hazard lights on and the goal within 20 m, or the last metre into the stop past the spot (LaneDriving <= 1.0 m/s, parking hazard on). Everywhere else (lane driving, lane changes, pull-out, turns, stops, parked) the right Airy cloud passes exactly as without the filter; a missing / stale (> 1 s) scenario, hazard, odometry or route = off. Log: [NERO_AIRY_HANDLE_PARK_ONLY] handle stage on: / off:. Sensing only. Rollback: comment out (= the filter on every frame, izpark-16)
-# --- lczone_1202 (behavior_path_planner lane_change; QUEUE LCZONEDROP-1201, LCLEANCONT-1201; on top of lc2check_1201) ---
-# 29 Nov drive C #8 (the last U-turn home, middle -> left before U-turn 2123447) and Ahmed's held-lean bar ("holding the lean and only
-# going when the car behind shows a yield"; no in-and-out). (1) While the busy-lane early change waited, NERO_LC_BUSY_CLEAR's reader took
-# the robot's OWN held lean (written into the path it reads) for a static-avoidance shift: the lamp went off with the lean held, and when
-# NERO_LC_BUSY_HOLD's 10 s ran out the commit zone withdrew the waiting change and the 0.9 m lean dropped in one cycle (sim S5: 3 in 10
-# READY draws, path step 0.88 m, factor-less brakes to -3.15). NERO_LC_BUSY_OWN: the reader leaves the own lean out (the lamp stays on),
-# the last change holding its lean waits for the base zone as its own rule, and is not withdrawn when the busy extension ends; at that
-# hold's release (3 s) NERO_LC_YIELD_SEEN also judges the robot's own follower closing >= 1.5 m/s (it may pull out to pass on the target
-# side: sim 1202-104126 / 112119 aborted 1 s after such an approval). 5th field (Ahmed 12-02, indecisive drivers: "the robot should
-# know when to commit"): within 160 m of the lane end a target-lane car behind that NERO_LC_R79_YIELD has measured holding back for
-# the robot (and that is not speeding up again) releases the own-lean hold, so the change goes on its own checks while he still
-# yields (sim stress3 stopgo: held to the base zone, approved 0.8 s before he went -> abort); further out it holds as before (lcfinish-3:
-# released at 172-197 m the change crossed into the far-left outline). Rollback: delete the line (unset = as shipped); 4 fields = no
-# release.
-export NERO_LC_BUSY_OWN=1,0.5,1.5,3,160     # lane_change: the busy-lane early wait holds the robot's own lean, lamp on, not withdrawn; own follower judged at the release; a measured yielder releases it within 160 m of the lane end
-# NERO_LC_APPROVE_CHECK 4th field = 1 (Ahmed 12-02, indecisive drivers; replaces lc2check_1201's 1,0.0,1.5 above): at the approval a
-# target-lane car behind whose speed has risen since its lowest of the last 1 s by >= 0.5 m/s at >= 0.8 m/s2 (NERO_LC_REAR_ACCEL's own
-# measure) is judged as NERO_LC_REAR_ACCEL will judge it a moment later: no NERO_LC_R79 let-out, the abort RSS at the end of the change
-# with REAR_ACCEL's prediction (that rate <= 2.5 m/s2 for 3 s, <= 13.9 m/s); also a car latched as yielding once it speeds up again.
-# Approval side only (the approved-path check and the abort are untouched): a driver who took his yield back is not approved into
-# and then aborted from (sim stress3 hover: approved 0.6 s after he turned up again, aborted). Field price (29 Nov cut): +15 refused
-# car-cycles of 1,334, approval windows unchanged. 5th field 0.15 (wait and see): a car behind within 40 m that slowed >= 1 m/s in
-# the last 3 s and is now >= 0.15 m/s above its 1-s low, that low 0.1-0.5 s old, holds the approval <= 0.4 s, until it either holds
-# its speed (go) or reads as speeding up again (the rule above): the approval no longer lands at the moment a driver takes his yield
-# back (sim stress3 waver1 / hover: approved 0.0-0.25 s after his low, aborted 0.4-0.9 s later). Field price 5 car-cycles of 1,334.
-# Rollback: back to 1,0.0,1.5 (both fields off) or 1,0.0,1.5,1 (the 5th off).
-export NERO_LC_APPROVE_CHECK=1,0.0,1.5,1,0.15  # lane_change: the approval preview judges a car speeding up again behind as NERO_LC_REAR_ACCEL will, and waits to see one just turning up
-# NOT on: NERO_LC_LEAN_CARRY's 2nd field = 2 (built in lczone_1202 for LCLEANCONT-1201's known limit: a waiting change with NO held
-# lean re-created within 1 s would output its waiting path on its first (IDLE) cycle, not the previous module's). Left OFF: that cycle
-# brakes ~0.25 s earlier into the left.yaml qw0 queue wait and tipped its queue deadlock (stuck 3 of 9 vs 0 of 6 without it; READY 1 of
-# 11). NERO_LC_LEAN_CARRY stays 1.0,1 (lc2check_1201's line above).
-# NOT on: NERO_LC_LEAD_APPROVE (built, OFF: LCLEADBRAKE-1130's bar not met, the LEAD rules stay OFF; lczone DELIVERY section 4).
 # --- lcnosafe_1203 (behavior_path_planner lane_change + behavior_velocity speed_bump; QUEUE LCNOSAFE-1203, BUMPFACTOR-1203; on top of
 # lczone_1202) ---
-# 29 Nov drive B #10 (17:40:38-58, e40 2097124): a right change due before the end of 2097124 was held (307905 beside, then NERO_LC_SIGHT
-# for the chase car 10 m behind) inside NERO_LC_GIVEUP's zone, and the give-up never acted: the zone and its 3 m/s gate were judged at the
-# highest speed of the LAST 8 s only, and inside the approach the robot slowed for longer than that (bump 2119938 to 7 km/h, the rolling
-# wait's own cap) -> the zone shrank faster than the distance to the waiting stop, then the gate shut -> stand at the waiting stop with the
-# lamp on, takeover at 1 km/h (Ahmed 23 Nov: "no standing is dangerous ... so it doesnt change blind"). NERO_LC_GIVEUP_HOLDV: the zone is
-# judged at the highest speed the robot had on this lane under this route while a change this way was wanted (a latch per direction; a
-# new route starts over; it carries over a lane switch fed <= 20 s before, or into the lane beside on the change's side = the robot made
-# one change of this route toward it, #10's two changes in a row); a robot that entered the lane slowly never had 3 m/s there and keeps
-# the wait (lcgv c13). Only the give-up's timing moves; every safety check and the change itself are untouched. Rollback: delete the
-# line (unset = as shipped).
-export NERO_LC_GIVEUP_HOLDV=1                        # lane_change NERO_LC_GIVEUP: the zone and its 3 m/s gate are judged at the lane's approach speed, not the last 8 s
 # speed_bump published no planning factor (0 of 20,389 messages on 29 Nov drive B; reason None on the dashboard at every bump, Ahmed's #4
 # "why"; upstream main has none either). NERO_SPEED_BUMP_FACTOR: a SLOW_DOWN factor (the bump's lanelet id, its slow_down_speed) while
 # the bump limits the robot; the path and its speeds are untouched. The dashboard shows it once the bridge relays
@@ -813,47 +594,6 @@ export NERO_SPEED_BUMP_FACTOR=1                      # behavior_velocity speed_b
 # The hard margin is never cut; no stop, brake or side check is weakened. Rollback: delete the two lines (unset = lcnosafe_1203).
 export NERO_SOA_INLANE_OUT=0.5                       # static_obstacle_avoidance getAvoidMargin: the in-lane cap gives way to the stock margin when it leaves < 0.5 m and the side is clear
 export NERO_SOA_INLANE_HARD=0.0                      # static_obstacle_avoidance getAvoidMargin: a vehicle box whose hard margin keeps the body inside the lane is capped at the hard margin
-# lcnosafe_1203's latch made a give-up due on a lane whose way straight on has no route to the goal (U-turn 2123447's approach): the
-# mission planner refused it, the lamp went off ~3 s and the lean came back early (S5b 1203-145853, S5 r2 1203-141447). 2nd field: no
-# latch on such a lane (the zone, gate and lean-back on the last 8 s, as before lcnosafe_1203). Rollback: delete the line (= HOLDV=1).
-export NERO_LC_GIVEUP_HOLDV=1,1                      # lane_change NERO_LC_GIVEUP: HOLDV's latch is not used where the way straight on has no route to the goal
-# --- lchold_1203 (behavior_path_planner lane_change; QUEUE LCHOLD5823-1203; on top of soacrawl_1203) ---
-# S5's parked car 5823 (the last U-turn approach home): the waiting left change was approved 19 m before it while static avoidance was
-# still building its in-lane pass (its path 0.30 m over at the prepare end, 1.10 m needed at 5823); the approved path passed 5823's
-# corner with the body at ~0 m, obstacle_stop put its stop on 5823 in that same cycle, a car behind then made the path unsafe,
-# NERO_LC_ABORT_ROOM refused the abort (5823 inside the return length) and the robot stood on the approved path to the end (sim
-# 1203-194802; lczone 174131 / 212633 / 214515). NERO_LC_PATH_CLEAR: the path about to be approved must keep >= 0.3 m (static avoidance's
-# hard-margin body gap) between the robot's footprint and every standing object touching the current lanes, from the robot to the end
-# of its lane changing; closer -> the approval waits (the lean and the lamp are held, static avoidance keeps its in-lane pass, the change
-# comes once a path clears). The approved path, its abort and cancel are untouched. Rollback: delete the line.
-export NERO_LC_PATH_CLEAR=0.3                        # lane_change updateLaneChangeStatus: no approval of a path passing a standing current-lane object < 0.3 m
-# --- abortsoa_1208 (behavior_path_planner lane_change; QUEUE ABORTINTO5823-1203; on top of lchold_1203; univ abortsoa/v12e) ---
-# S5's parked car 5823 (half the kerb lane deep, 1.16 m left to the line, robot 0.82 m wide): an approved left change aborted back onto
-# static avoidance's line past it (obstacle_stop at 5 m/s, -3.8 m/s2, a stand), or crept / squeezed past it in lane. Ahmed 12-07 ~22:25:
-# "30s wait isnt practical and crepping at walking speed is dangerous in a main street"; his own passes of deep parked cars: ~2 s more
-# standing then out from standstill with a full lane change (4-6 km/h at the line, body gap ~0.9 m), or still moving out from ~26 m
-# before the car's rear at 16-17 km/h (gap 0.94), never an in-lane squeeze, never closer than 0.46 m.
-# NERO_LC_ABORT_CLEAR=<gap>,<mode>,<v_min>,<v_parked>,<close>,<pass>,<real>: approval only where an abort's return keeps >= 0.15 m to
-#   every parked vehicle (<= 1.0 m/s); an abort beside a standing car only where its own return passes it by >= 0.80 m planned (~0.6 m
-#   body), else the robot stays on the approved change and obstacle_stop stops it behind the car.
-# NERO_LC_STUCK_CLEAR=0.42: while stuck, a standing current-lane car the approved path clears by >= 0.42 m is judged by that clearance,
-#   not by the RSS box upstream adds when stuck.
-# NERO_LC_STAND_OUT=<body gap>,<max heading deg>,<safe s>,<mode>: held stuck behind a standing car the approved path passes < 0.6 m,
-#   the first stand-start change around it (prepare 1-2 m, strict RSS safe for 1.0 s, heading <= 25 deg) clearing every standing
-#   current-lane car by >= 0.6 m replaces the approved path (the change stays approved).
-# NERO_LC_CANCEL_CLEAR=1: a change in its prepare phase is not cancelled onto the previous module's line where that line passes a
-#   standing current-lane car < 0.80 m (an in-lane squeeze); it stays approved, the hold stops the robot behind the car.
-# NERO_LC_RUN_CLEAR=<gap>,<trigger>,<max bump>,<max heading deg>,<max a_lat>,<mode>: while an approved normal change runs and its last
-#   verdict is safe, a path passing a standing current-lane car under <trigger> m is bumped sideways toward the target lane (smooth
-#   from ~1 m ahead, full before the car, the rest of the same change scaled: same end, same lamp, still approved) until it keeps
-#   <gap> m, only if the bumped path passes the approved-path check with the strict RSS; else the path is kept as it is. It never holds,
-#   cancels, aborts or stops anything. obstacle_stop, its margins and every brake are untouched.
-# Rollback: delete these five lines (= lchold_1203 as on the car; the earlier v11 candidate's single NERO_LC_ABORT_CLEAR line is not in this set).
-export NERO_LC_ABORT_CLEAR=0.15,1,2.0,1.0,1.0,0.80,2       # lane_change: approval clear of parked cars + abort only onto a >= 0.80 m return
-export NERO_LC_STUCK_CLEAR=0.42                             # lane_change: stuck behind a standing car the path clears >= 0.42 m -> judged by that
-export NERO_LC_STAND_OUT=0.6,25,1.0,1                       # lane_change: stuck behind a squeezed standing car -> a stand-start change around it
-export NERO_LC_CANCEL_CLEAR=1                               # lane_change: no prepare-phase cancel onto an in-lane squeeze of a standing car
-export NERO_LC_RUN_CLEAR=0.70,0.55,0.6,6,0.6,1              # lane_change: a running change passing a standing car < 0.55 m is bumped to >= 0.70 m
 # --- junction 2026-12-08 (behavior_velocity_planner blind_spot + intersection; QUEUE BSFOLLOW + MERGEBEHIND-1201 + BSLEAD-1129; on top of
 # abortsoa_1208; univ junction/fix = abortsoa/v12e + a93a056448 + 4a8f891ed0 + 516a407d14, car: univ_car junction/car) ---
 # NERO_BS_OWN_PATH=<follow_overlap_m>,<lead_margin_m>,<lead_heading_deg>,<follow_deadband_m>,<follow_max_decel_mps2>: a vehicle on
@@ -871,14 +611,6 @@ export NERO_IX_JOIN_BEHIND=1                                # intersection: a ca
 # m1_1208 (RLEAN-F2): a static-avoidance target on the side of the route's next lane change, near the lane end, is handed to the
 #   lane change instead of shifted around (no lean away from the change). Rollback: delete the line.
 export NERO_SOA_ROUTE_LC_SIDE=1                            # static_obstacle_avoidance: no shift away from the route's next change
-# lcabort_1208 (LCABORT-1208): a fast car closing from behind in the target lane -> abort at once and return firmly when the
-#   return clears it; near the lane end stop at the re-change's reach, re-change, U-turn. Also changes in place above:
-#   NERO_LC_STOP_COMFORT 1.0 -> 4+ fields, NERO_LC_TERMINAL_OVERRUN 3.0,0.3 -> 4+ fields (lcabort_d65 sets the final values).
-export NERO_LC_ABORT_CLOSER=2.5,0.1,2.0,6.0,0.5,2.0,1.0,6.0,4.0,1.0             # lane_change: abort + firm return for a fast closer from behind
-export NERO_LC_CLOSER_EASE=1                 # lane_change: that return is the gentlest one that still keeps 0.9 m from the car; less room = the firm return as before (lcease_1217)
-# qpace_1209 (S5QUEUE): within 120 m of the terminal a waiting route change paces beside a slow moving target-lane queue (slot
-#   ride / drop back, a speed cap only) and refuses its own approval beside the queue; never loosens a check or a brake.
-export NERO_LC_QUEUE_PACE=120,1.0,0.5,0.8,12,1,5.0,0.3,1.0,0.8,0.3,15  # lane_change: pace into a crawling U-turn queue; 12th = PASS_UP s (uqpass_1214: drive past a standing yielder with >= 13 m open ahead of it to the slot it holds)
 # --- hopass_1209 (HOPASS-1209; Ahmed 12-10 "upload the ready packages"; NeroStation /work/ahmed/hopass DELIVERY.md;
 # universe v0.44.2: static avoidance + mission_planner + behavior_path_planner) ---
 # Autonomous pressed after a person drove part-way round a parked car, or a little into the opposite lane, carries on from where
@@ -890,10 +622,6 @@ export NERO_SOA_EGO_ANCHOR=0.3,5.0                         # static_obstacle_avo
 export NERO_SOA_STOPPED_DEVIATING=3.0                      # static_obstacle_avoidance: a turned vehicle standing 3 s may be avoided
 export NERO_MISSION_DEADEND_START=3.0                      # mission_planner: route from a lane beside a dead-end start (within 3 m)
 export NERO_BPP_OFFROUTE_NEAR=1.5,45                       # behavior_path_planner: run the modules just outside the route lanelet
-# --- abortkeep_1209 (LCABORT-MRM; Ahmed 12-10 "upload the ready packages"; NeroStation /work/ahmed/mainlc DELIVERY.md section 7) ---
-# A lane-change abort keeps its own return path when that cycle's candidate search finds no lane-change path, instead of handing
-#   the controller the previous module's path ~1.9 m beside the robot (control_validator -> EMERGENCY_STOP). Rollback: delete the line.
-export NERO_LC_ABORT_KEEP=1                                # lane_change: an abort path stays the output while the abort runs
 # --- diffusion planner LISTEN (Ahmed 12-12 "install what needed on the jetson"; nerostation/diffusion-planner + dgx/dp-train) ---
 # Starts the diffusion planner (universe planning/autoware_diffusion_planner, the 0.44.2 backport of upstream e67f89328) as its
 #   own process beside the stack (launch/components/tier4_planning_component.launch.xml). It only listens: it publishes under
@@ -910,38 +638,12 @@ export NERO_LC_ABORT_KEEP=1                                # lane_change: an abo
 # --- the nine READY packages of 12-13 (Ahmed 12-13 "yes install all nine once the set run passes"; set run on NeroStation by
 # nerostation/lcperfect-1). Lane change: /work/ahmed/mainlc/DELIVERY.md sections 6, 8, 10-13 + ixyield lc_window_tail_1213;
 # prediction + intersection: /work/ahmed/vehicle-enhancement/ixyield/package (SET.md). Each switch unset = the car as before.
-export NERO_LC_KR_UTURN=1,45,20,1                          # lane_change (kruturn_1210): keep right straight after a U-turn, lamp first at the exit
-export NERO_LC_NEXT_LANE_SLOW=4.0,0.5                      # lane_change (s5b_1210): a slow queue car hugging the line from the next lane is not a target-lane car
-export NERO_LC_SIGHT_PEEK=0.4                              # lane_change (s5b_1210): the held lean may peek 0.4 m past the robot's own follower
-export NERO_LC_YIELD_LIKELY=0.3                            # lane_change (h6_1210): yield holds judge only the safety check's trailing set
-export NERO_LC_GIVEUP_COUNTING=3.0                         # lane_change (h6_1210): no give-up (max 3 s) while the gap behind is opening
-export NERO_LC_GIVEUP_APEX=20,1.0                          # lane_change (c2_1210): the give-up's 3 m/s gate is waived within 20 m of a turn exit
-export NERO_LC_GIVEUP_REST_LANE=3.0                        # lane_change (c2_1210): the 20 s rest after a give-up holds that lane only
-export NERO_LC_SHORT_WINDOW_VMIN=1.4                       # lane_change (d_1211): two changes due in a too-short window are planned at 1.4 m/s
-export NERO_LC_WINDOW_TAIL=1                               # lane_change (lc_window_tail_1213): the short window starts at the changes still due
 export NERO_MBP_TURN_COMMIT=4.0,5,0.1,3,10,2,0,0.5         # map_based_prediction (mbp_turn_commit_1213): a slow car steering into a turn keeps only turn paths
 export NERO_IX_SLIVER=0.5,0.3,1                            # intersection (ix_sliver_1213): no hold for cars in a lane that conflicts only by a map sliver
 # --- rcroute_1213 (lcperfect RC-ROUTE, 12-09: 24 lane-change give-ups, 16 re-route loops). Universe v0.44.2: 5 commits
 # "Package rcroute_1213 (n/5)" (mission_planner + lane_change). /work/ahmed/lcperfect/package/rcroute_1213 (DEPLOY_CHECKLIST.md,
-# evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md. Each switch unset = the car as before. Needs NERO_LC_BUSY_HOLD=10,
-# NERO_LC_COMMIT_ZONE=80,50,150 and NERO_LC_KEEP_RIGHT_GATE (first field 120) above.
+# evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md. Each switch unset = the car as before.
 export NERO_MISSION_LC_ROOM=300,100                        # mission_planner (rcroute_1213 A): price a lane change by its room (10 + 300 x 2^(-room/100) m)
-export NERO_LC_KEEP_RIGHT_NEEDED=1                         # lane_change (rcroute_1213 D): a right change the route needs is not a keep-right change
-export NERO_LC_GIVEUP_FRESH=3.0,0.6                        # lane_change (rcroute_1213 F): no give-up before the change's target lane has been checked (<= 3 s; room to stop at 0.6 m/s2 + 1 s)
-# NERO_LC_BUSY_ARM (rcroute_1213 E): BUILT here OFF; switched on by busyarm_1214 at the end of this file
-# --- rearview_1213 (lcperfect RC-REARVIEW, 12-09: 9 of 24 give-ups were "the target lane behind is not seen far enough", the lane hidden
-# by the robot's own follower). Universe v0.44.2: 5 lane_change commits "Package rearview_1213 (n/5)" on rcroute_1213's.
-# /work/ahmed/lcperfect/package/rearview_1213 (DEPLOY_CHECKLIST.md, evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md.
-# Unset = the car / rcroute_1213. Shapes the car's existing NERO_LC_SIGHT / NERO_LC_SIGHT_PEEK=0.4 / NERO_LC_WAIT_STEADY lean.
-export NERO_LC_LEAN_ANCHOR=1                               # lane_change (rearview_1213): the held lean / peek is one ramp anchored where it was taken (reaches 0.8-1.1 m while rolling)
-# export NERO_LC_SIGHT_PEEK_BEHIND=1                       # lane_change (rearview_1213 B3): BUILT, OFF (a follower on the route lanelet before counts as own; never exercised)
-# export NERO_LC_SIGHT_PEEK_ROOM=8,8                       # lane_change (rearview_1213 B1): BUILT, OFF (waiting stop 8 m earlier while hidden; acted only far out)
-# --- uqpass_1214 (lcperfect TASK-11, the 1212 m stall before U-turn 2123447 on trip_home_grid: the R -> M change before the U-turn, and
-# PASS_UP + PU_SLOT for a courteous U-turn queue). Universe v0.44.2: 7 lane_change commits "Package uqpass_1214 (n/7)" on rearview_1213's.
-# /work/ahmed/lcperfect/package/uqpass_1214; set run /work/ahmed/repair/READY_TO_INSTALL.md. Also: NERO_LC_QUEUE_PACE above has a 12th field 15.
-# Unset (and the QUEUE_PACE line back to 11 fields) = rearview_1213. Needs NERO_LC_TRAILING_LIKELY, NERO_LC_WAIT_STEADY=2, NERO_LC_SIGHT(_PEEK), NERO_LC_INCH_CLEAR above.
-export NERO_LC_INCH_FAR_LANE=2                             # lane_change (uqpass_1214): a car in the lane beyond the target lane (clear of it, no likely path into it) neither caps nor gives back the held lean
-export NERO_LC_LEADING_LIKELY=0.3                          # lane_change (uqpass_1214): a car ahead beyond the target lane pulling away counts only through a predicted path into the target lanes at >= 0.3
 # --- izpark_1213b (IZPARK, Ahmed 12-13: park in the Izdihar home spot like a human; from the north swing into the opposite lane
 # past the spot and back in; hazards while parking). Universe v0.44.2: 12 commits "Package izpark_1213b (n/12)" on uqpass_1214's
 # (scenario_selector, freespace_planner, behavior_path_planner, mission_planner). /work/ahmed/izpark/DELIVERY.md "1213b"; set run
@@ -972,72 +674,15 @@ export NERO_FREESPACE_KEEP_PLAN=1.0                       # freespace_planner: i
 # export NERO_FREESPACE_FINISH_SHORT=0.15                  # freespace_planner: izpark-8 2026-12-13: a hold stopped the robot in its last straight reverse with < 0.6 m left (too short for the controller to start) and > 0.15 m short of the spot: that straight runs on behind its end (swept area free) so it finishes in the spot, once (sim: accepted 0.33 m short)
 export NERO_SCSEL_EXIT_WAIT=20                             # scenario_selector: izpark-9 2026-12-13: out of the spot, when lane driving's first plan is not there by the end of the parking move (the core velocity planners' late first build, PLANWARM-1213), the robot stays on the parking stop until it is (at most 20 s; only with NERO_BPP_EXIT_RUN) instead of switching with no trajectory -> MRM emergency stop (izpark-8 e80 trip: 3.1 s late, MRM)
 
-# --- lcpersist_1216 (Ahmed 2026-12-15: "we dont want to delay the give-up we want to remove it"): a route lane change is wanted until it is
-# made or its last start is passed; lamp, lean and search stay on. lane_change only, on 718f794d5 (no other ready package needed).
-# Rollback: delete these four lines (NERO_LC_R79_YIELD then falls back to its line above) = the car exactly as before.
-export NERO_LC_PERSIST=1                    # no give-up (NERO_LC_GIVEUP* above do not act); the new route is asked for once the last start is passed
-export NERO_LC_LEAN_AHEAD=1,1.0   # lane_change (lcjerk_1219): a held lean cut for a car from behind is given back to end 1.0 s before it is beside (same cars, cycle, level; never faster than the 0.8 m/s2 ramp)
-export NERO_LC_LEAN_EASE=1        # lane_change (lcjerk_1219): a waiting change that loses its last start (missed / new route) with the lean out eases it back by the way back, not in one cycle
-export NERO_LC_LEAN_FRESH=1       # lane_change (lcjerk_1220): while a waiting change's output is not the plan, its held lean's ramp is drawn from the robot (place, heading), so the first used plan starts at the robot
-export NERO_LC_LEAN_KEEP_OWN=1    # lane_change (lcjerk_1220): the held lean's "never plan the robot back" floor is the robot's own place (a lane wider at the robot than at the waiting stop lifted the plan toward the line)
-export NERO_LC_TURN_ANGLED_R=1   # lane_change (lcmissed_1220): the last change before a RIGHT turn may end angled: wholly in the lane 1 m before the lane end (6.4 m instead of 11.3 m); corner clear before the go; no take-back once moving
-# export NERO_LC_TURN_ANGLED_L=1 # left turns / U-turns: OFF (offline it would take 12-17 18:56:13, a wrong go)
-export NERO_LC_LEAN_BOTH=1,0.7,1,6,8,4      # lean held to either side, limited by a car beside (0.7 m aim, 0.5 m kept); a change taken back ends at the lean;
-                                            # a robot standing at its waiting stop without its lean rolls up to 6 m on to take it
-                                            # after a missed change the lean is kept up to 4 s while a car is beside / arriving on the other side
-export NERO_LC_YIELD_DV=2.0,1               # a car behind < 2 m/s faster needs no shown yield; the gap rule itself is unchanged
-export NERO_LC_R79_YIELD=0.3,1.0,1.0,6.0,6.0  # (replaces 0.3,1.0,1.0,4.0,3.0 above) a yield counts from a gap of 6 m
-
-# --- lcmust_1216 (Ahmed 2026-12-16: "i want to remove the optionality in lane changes they all should switch like the have to ones"): no
-# keep-right / optional kind of change any more: every change, left or right and after a U-turn, leans at once, keeps lamp and lean, keeps
-# trying. Drive 12-16 12:28:12-12:28:43: the keep-right gate refused the lean after the U-turn every second ("rear view (meter) m < S_crit m").
-# First field 0 = the label is off (the other fields, NERO_LC_KEEP_RIGHT_NEEDED and the lamp-first part of NERO_LC_KR_UTURN then do not act;
-# NERO_LC_SIGHT and the gap rules still decide the crossing). lane_change only, on f0c10fc6e.
-# Rollback: delete these three lines = the car as before.
-export NERO_LC_KEEP_RIGHT_GATE=0,1.0,50,30,1,2,4.5,3,3,1,2,1,0.5  # (replaces the first field 120 above)
-export NERO_LC_REG_HOLD=1                   # a waiting change keeps lamp and lean through a junction driven straight on; its crossing waits for the end
-export NERO_LC_LEAN_STAY=0.15,0.25          # a change found unsafe while the robot is still within 0.15 m of its lean waits on at once (was: 3 s "back" to the same place)
-
-# --- steepless_1217 (Ahmed 2026-12-17, after "cancelling: it returns too far and jerky"): no steep slow lane change. On 12-16, 20 of 30 slow
-# right changes crossed the line at 15 deg or more (7.6 deg at speed). lane_change only, on 4e2650776 (lcmust_1216).
-# Rollback: delete these two lines = lcmust_1216 as before (no rebuild).
-export NERO_LC_GRADUAL_LIKELY=0.3           # the robot's own follower no longer counts as a car in the target lane, so the gentle shapes are tried (each still passes the full safety check)
-export NERO_LC_STEEP_WAIT=14,60             # where a junction leaves room only for a change steeper than 14 deg and the lane goes on >= 60 m after it, the change is made after the junction
-
-# --- r79free_1214 (lcperfect UTURNSLOW-1210 + HOVERCUT-1214: a slow target-lane car behind with free road ahead of it is judged
-# by R79 on an assumed speed-up; a holder behind that is still slowing holds the approval until its low is in, a turn back up is measured at once).
-# Universe v0.44.2: 8 lane_change commits "Package r79free_1214 (n/8)" on izpark_1213b's. /work/ahmed/lcperfect/package/r79free_1214
-# (DEPLOY_CHECKLIST.md, evidence.md); set run /work/ahmed/repair/READY_TO_INSTALL.md. Unset = the car. Needs NERO_LC_REAR_ACCEL (0.8) and
-# NERO_LC_APPROVE_CHECK with its 5th field above.
-export NERO_LC_R79_FREE=5.0,30,0.5          # before the approval, a target-lane car behind at 1.0..5.0 m/s heading along the lane with nothing within 30 m
-                                            # ahead of it is judged by R79's S_crit on a 0.5 m/s2 speed-up (third field required)
-export NERO_LC_HOLDER_RISE=0.5,0.8,0.25     # a car R79 holds as a holder that rose >= 0.5 m/s from its 1-s low at >= 0.8 m/s2 over >= 0.25 s is measured
-                                            # speeding up at once (~0.35 s after its low instead of ~0.7 s)
-export NERO_LC_HOLDER_SETTLE=0.2,0.4,2.0,1,3.0  # a moving car behind in the target lane within max(10 m, 3.0 s x its speed) still slowing (>= 0.2 m/s in
-                                                # 0.4 s) holds the approval until its low is in (<= 2.0 s per slowing); then the uptick hold /
-                                                # HOLDER_RISE judge a turn-up. The 5th field (3.0) is required: without it the hold reaches 40 m (v7)
-export NERO_LC_SETTLE_STAND=1.0    # lane_change (lclate_1220): HOLDER_SETTLE does not hold a car whose braking brings it under the stopped threshold within 1.0 s (its low is a stand no rear check sees; the hold only moved the approval onto its restart)
-export NERO_LC_GRADUAL_STAND=10    # lane_change (lclate_1220): a car standing behind in the target lane that was moving within 10 s withholds the gentle shapes like a moving one
-export NERO_LC_GIVEUP_DEADEND=1             # (already in the car's code, lclate 11-30, OFF until now) no give-up into a lane with no route to the goal:
-                                            # the change waits with its lamp and its waiting stop instead of dropping both for 3 s
-# NERO_LC_ABORT_NOW (in the code) stays unset: it never acted in the hover cases (the safety return no longer fitted when it would have).
 # --- legfix_1214 (lcperfect LEGMRM-1214: a give-up re-route's second leg waits until the robot is settled on its first-leg lanelet; before,
 # it could be set behind the robot -> "forward length is not enough" -> EMERGENCY_STOP). Universe v0.44.2: 2 mission_planner commits
 # "Package legfix_1214 (n/2)". /work/ahmed/lcperfect/package/legfix_1214; set run /work/ahmed/repair/READY_TO_INSTALL.md. Unset = the car.
 export NERO_MISSION_LEG_ON_LANE=1   # mission_planner: the two-leg re-route's second leg is set only once ego is on its first-leg
                                     # section and >= max(3.0 m, 0.6 s x speed) along its lanelet (2nd/3rd fields; dropped on the
                                     # first leg's last section); the 8 m straight-line test stays when the waypoint lies on no section
-# --- busyarm_1214 (lcperfect RC-ROUTE C2 left, 12-09 G08-G11: lefts before U-turns given up on a busy Al-Hussain, then +1.1-3.2 km
-# loops). No build: the code is rcroute_1213's universe commit 580c7bf0cb (above, OFF until now). /work/ahmed/lcperfect/package/busyarm_1214;
-# set run /work/ahmed/repair/READY_TO_INSTALL.md. Needs NERO_LC_COMMIT_ZONE 3rd field and NERO_LC_BUSY_HOLD > 0 (above). Unset = the car.
-export NERO_LC_BUSY_ARM=1                   # a busy target lane seen up to max(v_ego, 2 m/s) x NERO_LC_BUSY_HOLD s of travel BEFORE the busy commit
-                                            # zone (NERO_LC_COMMIT_ZONE 3rd field) arms the busy hold too, so a platoon gap at the zone's edge
-                                            # no longer drops the zone back to the base 180 m (the change is then asked inside the busy zone at
-                                            # the first gap, the car's own rule, instead of into the next platoon near the lane end)
 
 # mainpass_d1 (dgx/mainpass 2026-12-15, captures-1214pm row M2; universe ed908f898 / 683e6b3d5 + debug 6d533a4cc). Each switch unset = the car as before.
 export NERO_SOA_SIDE_FIT=2.8                               # static_obstacle_avoidance: #11 12-14 16:57:21 "bad": a side wait (a car pacing in the next lane) keeps its stop no nearer its target than where a shift begun at 2.8 m/s still fits (the field crawled to the module's own stop line, the 0.49 m shift no longer fitted: INSUFFICIENT_LONGITUDINAL_DISTANCE, dead stop at 6.7 m, takeover)
-export NERO_LC_ABORT_RESUME=1.0,1.0,1.0                    # lane_change: #15 12-14 17:01:36 "dumb": an abort of a route change ends (Cancel, as NERO_LC_ABORT_ROOM's stalled abort) once it has run >= 1.0 s, the change found during it has been approvable (safety check + every NERO hold) for 1.0 s, and the robot is within 1.0 m of its lane's centre; the new change then waits for its own approval
 # routeloop_1215 (nerostation/repair 2026-12-15, TRIAGE captures-1214pm G3, found by nerostation/routefar): a route whose map-segment walk
 # would never end (a ring of route lanes: upstream getMainLanelets / getLaneletSequenceUpTo spin at 100 % CPU, no route answer until a
 # restart) is refused at once ("Loop detected within route! [NERO_MISSION_LOOP_GUARD] ..."). Every route that answers today is unchanged.
@@ -1052,27 +697,6 @@ export NERO_LOC_EKF_WARN_TO_OK=1                           # system diag graph a
 # Start check: 4 x [NERO_DC_EXP_SKIP] on, 1 x [NERO_CP_POSTPROC_PERSIST] on: box grid ... allocated once. Rollback: delete these lines = stock.
 export NERO_DC_EXP_SKIP=1                   # cpuopt_1218: distortion corrector skips exp(0) for points stamped like the previous one (bit-identical; unset = stock)
 export NERO_CP_POSTPROC_PERSIST=1           # cpuopt_1218: CenterPoint box grid allocated once, not every frame (bit-identical boxes; unset = stock)
-
-# lcmarks_1221 (nerostation/lcmarks 2026-12-21, Ahmed's 57 hand marks of the 20 Dec lane changes; TASK / ADD1 / ADD2 in
-# /work/ahmed/lcfix/marks). Universe branch lcfix/marks off set-1220dp-cp's 916f53dc2, package autoware_behavior_path_lane_change_module
-# only. Report: /work/ahmed/lcfix/marks/STATUS.md, PACKAGE.md. NERO_LC_SIGHT and every gap rule for cars behind are unchanged.
-# Start check (NERO_LC_DEBUG not needed): [NERO_LC_AHEAD_FAST], [NERO_LC_ACCEL_CLEAN] on, [NERO_LC_LEAN_GENTLE] on + lead 0.04 m,
-# [NERO_LC_FACTOR_AFTER] on (and no [NERO_LC_COMMIT_MULTI] line: rule F is off). Rollback: delete these lines = set-1220dp-cp.
-export NERO_LC_AHEAD_FAST=1                 # lcmarks rule C: a target-lane car wholly ahead of the robot's nose and faster than it is judged with the prepare-phase RSS while the robot is still in its lane and with the velocity headway at the robot's speed once it leaves; a faster car pulling away no longer holds or cancels the change (16:17:04.7, 17:17:23.6, 17:59:41.2, 13:59:29.8, 14:00:22.1). Cars beside / behind / slower are judged as before. Watch: a released car that then brakes below our speed (stress creepside: Autoware's obstacle stop treats a car at 3 m/s as standing, -2.6 m/s2 for 0.5 s)
-export NERO_LC_ACCEL_CLEAN=0,1.0,0.2        # lcmarks bug (ADD1 class 3): NERO_LC_REAR_ACCEL counts a car behind as speeding up only while its reported speeds agree with its own positions (within 1.0 m or 20 % over the fit); a converging new track (0 -> 7.5 m/s while it moves at a steady 6.2) no longer reads as a launch. A real launch is flagged as before (65 of 65 offline)
-export NERO_LC_LEAN_GENTLE=0.3,0.5,4.5,1.2,1,0.04  # lcmarks rule L (ADD2): the held lean's outward ramp is a quintic sized for <= 0.3 m/s2 / <= 0.5 m/s3, drawn once where it starts and fixed in the world (its first metres 0.04 m inside the plan's first 8 m), the level at once; giving the lean back for a car is unchanged. Sim 20 km/h, first 2 s of the body: 0.19-0.25 m/s2 / 0.42-0.60 m/s3 (set-1220dp 0.43-0.48 / 0.87-1.12)
-# export NERO_LC_COMMIT_MULTI=250           # lcmarks rule F, OFF (built, not shipped): with two or more changes due each change beyond the first adds 250 m to the commit zone (two 430 m, three 730 m), so 18:18:30.6 / 18:18:34.5 (held 420 m before the lane end, target lane empty) would go. It missed the side-room bar: in the m23 sim the first change ends 13 s sooner and the robot then waits longer leaning toward the fast lane, where a car passed at 0.72-0.76 m (LEAN_BOTH's own 0.70 m) against 1.18-1.24 m today. Uncomment to take rule F with that.
-export NERO_LC_FACTOR_AFTER=1               # lcmarks bug B8 (output only): an approved change's planning factor names the car that made it unsafe (it said "unsafe []" at every cancel of 12-20)
-
-# lcmarks3_AH (dgx/lcmarks-3 2026-12-21, mac/app-2c's "ABORT_CLOSER -> success race"), on top of set-1221my (universe daf17ca60).
-# Universe branch lcfix/marks3-AH-my = daf17ca60 + 1 commit 2de2e2684; package autoware_behavior_path_lane_change_module only
-# (interface.cpp: LaneChangeInterface::canTransitSuccessState). Stock reads the change's "finished" test every cycle, also while
-# aborting: an abort started near the change's end (ABORT_CLOSER from ~2.8-3.1 m) passed it ~0.5-1 s later, the module exited
-# SUCCEEDED (RTC "cannot transit from ABORTING to SUCCEEDED"; on the car once, 12-16 17:39:12.3) and the robot stayed in the target
-# lane with the car it turned back for coming on. With the switch an abort ends only by its own exits (Aborted / NeroAbortStalled /
-# NeroAbortResume). Every abort decision, brake / stop / MRM rule and gap rule is unchanged. Start check: [NERO_LC_ABORT_HOLDS] on.
-# Report: PACKAGE-AH.md (dgx ~/ahmed/dp-data/ns_jobs/lcmarks2). Rollback: delete these lines = set-1221my.
-export NERO_LC_ABORT_HOLDS=1                # an abort under way ends only when its return is done (not by the change's "finished" test)
 
 # --- launchcheck_1221 (Ahmed 2026-12-21: "make a plan to ensure all modules get launched in the proper manner"): every Autoware module
 # loads, or Auto is refused. Since 11-01 about 1 start in 7 lost a GPU module (CenterPoint, the occupancy grid or camera0's YOLOX:
