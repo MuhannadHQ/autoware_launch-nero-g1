@@ -27,6 +27,7 @@
         th_prepare_length_diff: 0.5
         th_lane_changing_length_diff: 0.5
         min_lane_changing_velocity: 2.0
+        slow_changing_velocity: 1.4      # [m/s] the same, for the changes of a stretch where two do not fit at the usual speed
         lon_acc_sampling_num: 7
         lat_acc_sampling_num: 3
         lane_changing_decel_factor: 0.5
@@ -139,14 +140,150 @@
         enable_on_lane_changing_phase: true
         delta_time: 1.0                     # [s]
         duration: 5.0                       # [s]
-        max_lateral_jerk: 100.0             # [m/s3]
-        overhang_tolerance: 0.0             # [m]
-        unsafe_hysteresis_threshold: 5      # [/]
         deceleration_sampling_num: 5 # [/]
+        gentle_return:                      # the way back to the lean (or to the lane's centre without one)
+          lateral_acceleration: 0.8         # [m/s2]
+          lateral_jerk: 2.0                 # [m/s3]
+          min_duration: 2.5                 # [s]
+        firm_return:                        # when a car presses from behind, or the body would go farther out of its lane
+          lateral_acceleration: 1.5
+          lateral_jerk: 4.0
+          min_duration: 1.5
 
       lane_change_finish_judge_buffer: 2.0      # [m]
       finish_judge_lateral_threshold: 0.1        # [m]
       finish_judge_lateral_angle_deviation: 1.0 # [deg]
+      finish_before_next_change:                # another change to the same side is due and little road is left (gentle_shape.min_room_before_next): it begins while the robot still settles
+        lateral_threshold: 0.3                  # [m]
+        lateral_angle_deviation: 3.0            # [deg]
 
       # debug
       publish_debug_marker: true
+
+      # one line of JSON per planning cycle while a lane change waits or runs: every check, hold, cancel and lean change with its
+      # numbers, on ~/debug/lane_change/decision_trace (it only observes)
+      decision_trace:
+        enable: true
+
+      # the shape of a change where there is room for it: slowly, and at a small angle to the lane. Where there is not, the shape of
+      # trajectory / lateral_acceleration above is taken.
+      gentle_shape:
+        lateral_jerk: 0.5                # [m/s3]
+        min_lateral_acc: 0.3             # [m/s2]
+        max_lateral_acc: 0.6             # [m/s2]
+        max_headings: [5.0, 7.0, 9.0, 12.0, 14.0]  # [deg] to the lane, tried in this order
+        min_room: 10.0                   # [m] to the last place where the change can start
+        min_room_before_next: 40.0       # [m] the same when another change follows. With less room ...
+        max_share_before_next: 0.2       # ... the slowest of these shapes is still taken when it needs only this part of the room more
+        min_gap_behind: 20.0             # [m] to a car behind (this shape is on the line for longer), and ...
+        min_time_behind: 4.0             # [s] ... at its speed
+        max_heading_before_junction: 14.0  # [deg] rather wait than change steeper than this in front of a junction ...
+        min_room_after_junction: 60.0    # [m] ... when so much of the lane is left after it
+
+      # where a change starts to wait (lamp and lean): so far before the lane leaves the route
+      start_zone:
+        reserve: 130.0                   # [m]
+        per_change: 150.0                # [m] more for every change that is due
+        hysteresis: 30.0                 # [m] a change that waits already is withdrawn only so much farther out
+
+      # what stands or walks beside a change
+      standing_car_margin: 0.3           # [m] from the change to a car standing in the robot's own lane
+      parked_car_margin: 0.15            # [m] from the way back to a parked car
+      passed_object_margin: 0.8          # [m] from the change to what stands in or beside the target lane
+
+      # the gap decision: may I start, may I go on? One question per moving car around the change: how hard does somebody have to
+      # brake when the robot goes now? (src/decision/ in the lane change module)
+      gap_decision:
+        filter:
+          window: 1.0                    # [s] speed, acceleration and side movement of a car come from this much history
+          lost_track_time: 1.0           # [s] a car whose track drops out is kept this long
+          settling_time: 0.5             # [s] the tracker is still finding the speed of a new car: not read as speeding up
+        start:                           # before the change starts
+          follower_brake: 1.0            # [m/s2] the car behind may have to brake this hard ...
+          follower_reaction_time: 1.5    # [s] ... after this time to react ...
+          time_gap: 1.0                  # [s] ... and ends this far behind (at least 2 m)
+          ego_brake: 1.0                 # [m/s2] the robot may have to brake this hard for the car ahead
+        continue:                        # until the body is over the line
+          follower_brake: 2.5
+          follower_reaction_time: 1.0
+          time_gap: 0.5
+          ego_brake: 2.0
+        hard_brake: 2.5                  # [m/s2] a car would have to brake more than this only to avoid a touch: take a running change back at once
+        safe_time: 0.5                   # [s] nothing in the way for this long: go
+        unsafe_time: 0.6                 # [s] something in the way for this long: take the change back
+        retry_time: 1.0                  # [s] nothing in the way for this long after a change was taken back ...
+        retry_within: 5.0                # [s] ... so short a time ago
+        pass_room: 0.3                   # [m] beside the robot: with less a car behind cannot pass, it is judged as one that follows
+        moving_in:                       # a car of the lane beyond, or of the robot's own lane, counts only when it moves into the target lane
+          speed: 0.5                     # [m/s] sideways
+          look_ahead: 2.0                # [s]
+        speeding_up:                     # a car behind that really speeds up does not let the robot in
+          acceleration: 0.6              # [m/s2] over the window
+          speed_gain: 0.7                # [m/s] within the window
+          arrival_time: 8.0              # [s] here within this time: do not start (a running change asks only how hard he has to brake)
+      rear_view:                         # how far back the target lane has to be seen before a change starts: a car nobody sees yet ...
+        hidden_speed: 12.5               # [m/s] ... comes at 45 km/h, ...
+        reaction_time: 1.0               # [s] ... its driver has seen the lamp and the slow side move by then ...
+        brake: 3.0                       # [m/s2] ... and brakes this hard ...
+        time_gap: 1.0                    # [s] ... to stay this far behind (39 m from a stand, 26 m at 12 km/h, 21 m at 20 km/h)
+      hidden_lane:                       # the target lane is not seen so far back: the change starts all the same, slowly, and the lane comes
+        speed: 1.5                       # [m/s] into view while the robot moves out; it goes back to its lean when a car appears
+      passing_car:                       # a faster car passes beside a running change: it stays at its place across the lanes, then finishes
+        side_room: 1.25                  # [m] between the bodies while it passes: the robot aims for it
+        enough_room: 1.0                 # [m] ... and stays with this much rather than go back
+        least_room: 0.5                  # [m] less room than this where the robot's sideways move can end: it cannot pass, the gap decision judges it
+        horizon: 6.0                     # [s] it is past within this time
+        finish:                          # the rest of the way to the target lane, once it is past
+          lateral_acceleration: 0.7      # [m/s2] brisk: the cars behind have seen it half in their lane
+          lateral_jerk: 1.5              # [m/s3]
+          mean_slope: 0.2                # [m/m] steeper only when a stop is close ahead
+          min_length: 6.0                # [m]
+          view_distance: 3.0             # [m] the plan so far ahead moves ...
+          view_time: 0.0
+          view_step: 0.04                # [m] ... at most this much in one cycle
+      waiting:                           # the speed while a change waits for its gap: keep rolling, go in behind the car that passes
+        horizon: 10.0                    # [s] gaps are looked for this far ahead
+        min_speed: 0.6                   # [m/s] it keeps rolling at least this fast up to the last place
+        run_out_time: 8.0                # [s] slower than its lane only when less than this is left to the last place: the speed is the distance over this time
+        another_gap: 0.8                 # [s] another waiting speed has to lose this much less time
+        acceleration: 0.4                # [m/s2] toward a waiting speed
+        brake: 0.6                       # [m/s2] the same down, and to the stop at the last place
+        pass_speed: 3.0                  # [m/s] the road goes on and no gap comes: the last place is passed at least this fast
+        pass_brake: 0.5                  # [m/s2] down to that speed
+        last_place:                      # the road goes on, but a gap comes soon: wait for it there
+          passer_time: 8.0               # [s] so soon
+          max_stand: 10.0                # [s] standing for at most this long
+          stop_before: 2.5               # [m] before the last place
+      missed_change:                     # the last place is behind: the robot drives on, and asks the mission planner for a new route
+        goal_near: 100.0                 # [m] not when the goal is so close after the end of the lane
+        max_wait: 8.0                    # [s] for a car on the way back to the lane's centre, before it asks
+      angled_before_turn:                # the last change before a turn may end angled toward it (never into a U-turn lane)
+        enable: true
+        inside_before: 1.0               # [m] before the end of the lane the body is inside the target lane
+        person_distance: 3.0             # [m] a person or a bicycle so close to the turn or its crosswalk: not angled
+        conflict_distance: 40.0          # [m] nor with a car so close on a lane that crosses or joins the turn
+        queue_distance: 15.0             # [m] nor with cars standing so close after the turn
+      lean:                              # the lean while a change waits
+        inside_line: 0.25                # [m] the body stays so far inside the line of the target lane
+        max_offset: 1.2                  # [m] beside the lane's centre: where the lane widens, its line runs away
+        side_room: 0.7                   # [m] to a car that passes: the lean is given back as far as this needs
+        look_ahead: 4.0                  # [s] for a car that is beside the robot within this time
+        back_early: 1.0                  # [s] the lean is back this long before the car is there
+        stay_back: 1.0                   # [s] and stays back so long after it has gone
+        out_again_speed: 0.25            # [m/s] then it may grow again
+        out:                             # toward the line, and back when nobody is alongside
+          lateral_acceleration: 0.3      # [m/s2]
+          lateral_jerk: 0.5              # [m/s3]
+          mean_slope: 0.07               # [m/m] sideways per metre driven
+          min_length: 8.0                # [m]
+          view_distance: 3.0             # [m] the ramp starts so far ahead ...
+          view_time: 1.5                 # [s] ... or this much of driving, if that is farther ...
+          view_step: 0.025               # [m] ... that the plan at this distance moves this much in one cycle; the last plan adds up to 0.03
+        back_for_car:                    # back for a car alongside: firm, and over before the car is there
+          lateral_acceleration: 0.8
+          lateral_jerk: 3.0
+          mean_slope: 0.2
+          min_length: 4.0
+          view_distance: 0.0
+          view_time: 0.0
+          view_step: 0.04
