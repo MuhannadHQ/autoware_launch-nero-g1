@@ -117,7 +117,6 @@ processes:
   - {exe: 'component_container_mt', count: 14}
   - {exe: 'component_state_diagnostics', count: 1}
   - {exe: 'control_evaluator', count: 1}
-  - {exe: 'detected_object_feature_remover_node', count: 1}
   - {exe: 'detection_by_tracker_node', count: 1}
   - {exe: 'external_velocity_limit_selector', count: 1}
   - {exe: 'gnss_poser', count: 1}
@@ -125,6 +124,7 @@ processes:
   - {exe: 'imu_bridge_node', count: 1}
   - {exe: 'imu_corrector_node', count: 1}
   - {exe: 'initial_pose_adaptor_node', count: 1}
+  - {exe: 'known_object_point_remover_node', count: 1}
   - {exe: 'map_based_prediction', count: 1}
   - {exe: 'map_hash_generator', count: 1}
   - {exe: 'multi_object_tracker_node', count: 1}
