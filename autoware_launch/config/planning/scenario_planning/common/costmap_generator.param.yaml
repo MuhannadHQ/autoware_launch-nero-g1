@@ -7,7 +7,7 @@
     activate_by_scenario: False
     grid_min_value: 0.0
     grid_max_value: 1.0
-    grid_resolution: 0.3
+    grid_resolution: 0.1  # [nero 2026-12-23] was 0.3: an obstacle beside the parking path jumped by up to a cell and the path was blocked and free in turn (2026-12-22 17:02). Needs the search that keeps its own cells (freespace_planning_algorithms, same day): with the older one a search takes 5.6 times as long
     grid_length_x: 40.0  # [nero 2026-10-24] was 70.0: A* allocates cells x 120 headings nodes per plan (6.5 M at 70 m); 40 m = 2.1 M, ~3.5x faster; the parking manoeuvre stays within +-8 m of the robot
     grid_length_y: 40.0  # [nero 2026-10-24] was 70.0: A* allocates cells x 120 headings nodes per plan (6.5 M at 70 m); 40 m = 2.1 M, ~3.5x faster; the parking manoeuvre stays within +-8 m of the robot
     grid_position_x: 0.0
