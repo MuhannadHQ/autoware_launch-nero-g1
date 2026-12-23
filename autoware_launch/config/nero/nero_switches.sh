@@ -539,12 +539,6 @@ export NERO_IX_POLY_IDX=1                   # intersection: the ego-lane polygon
 # the knife edge (lone kr_trip draw 1201-202353: path stays <= 0.14 m, no MRM), every behavior_path_planner must-keep unchanged.
 # Rollback: delete the line (unset = upstream).
 export NERO_BPP_ROOT_RESET_HOLD=1           # behavior_path_planner: no candidate module is promoted in the cycle a succeeded lane change resets the root lanelet
-# (2) The held lean dropped for 1-2 cycles when the waiting change was re-created (static avoidance's 0.10 m re-plan displaced the waiting
-# change for one cycle, then the re-created change's first cycle returned the previous path): the path 0.8 m from the leaning robot ->
-# a factor-less -2.8.
-# NERO_BPP_LEAN_CHAIN: in the displacing cycle the waiting change runs on static avoidance's output (its stops and speeds kept).
-# Rollback: delete NERO_BPP_LEAN_CHAIN.
-export NERO_BPP_LEAN_CHAIN=1                # behavior_path_planner: a waiting lane change displaced by static avoidance's waiting request runs on its output
 # --- lidar range (2026-12-02, mac/app-74; Ahmed: "see the drivers ... for the airys and the fairys and consider the right thing to do
 # for lidar ranges fix them then apply") ---
 # The top lidar's driver (drivers fairy_nebula_driver) was copied from the side lidars' and cut every return at the side lidar's
