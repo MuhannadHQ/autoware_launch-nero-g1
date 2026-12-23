@@ -189,7 +189,7 @@
       # what stands or walks beside a change
       standing_car_margin: 0.3           # [m] from the change to a car standing in the robot's own lane
       parked_car_margin: 0.15            # [m] from the way back to a parked car
-      passed_object_margin: 0.8          # [m] from the change to what stands in or beside the target lane
+      passed_object_margin: 1.0          # [m] from the change to what stands in or beside the target lane
 
       # the gap decision: may I start, may I go on? One question per moving car around the change: how hard does somebody have to
       # brake when the robot goes now? (src/decision/ in the lane change module)
