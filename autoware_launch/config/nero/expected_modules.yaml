@@ -155,7 +155,7 @@ processes:
 topics:
   - {name: '/perception/object_recognition/detection/centerpoint/objects', module: 'lidar_centerpoint', group: perception, ready: true, timeout_s: 3.0, min_hz: 5, needs: ['/perception/occupancy_grid_map/map', '/localization/kinematic_state']}
   - {name: '/perception/occupancy_grid_map/map', module: 'occupancy_grid_map_node', group: perception, timeout_s: 3.0, min_hz: 5, needs: ['/localization/kinematic_state', '/perception/object_recognition/detection/centerpoint/objects']}
-  - {name: '/perception/object_recognition/detection/rois0', module: 'camera0 tensorrt_yolox', group: perception, timeout_s: 4.0, input: '/sensing/camera/camera0/image_rect_color'}
+  - {name: '/perception/object_recognition/detection/rois0', module: 'camera0 tensorrt_yolox', group: perception, ready: true, timeout_s: 4.0, input: '/sensing/camera/camera0/image_rect_color'}
   - {name: '/perception/object_recognition/detection/objects', module: 'detection merger', group: perception, timeout_s: 3.0, min_hz: 5}
   - {name: '/localization/kinematic_state', module: 'ekf_localizer', group: localization, timeout_s: 5.0}
   - {name: '/control/command/control_cmd', module: 'vehicle_cmd_gate', group: control, timeout_s: 3.0, modes: [AUTONOMOUS]}

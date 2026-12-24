@@ -549,3 +549,58 @@ def test_a_watcher_that_comes_back_mid_run_starts_nothing():
     ck.t += 10
     s = c.step()
     assert s["phase"] == "FAILED" and not s["restartable"] and not s["reloading"] and c.next_reload() is None
+
+
+CAR_LIST = os.path.join(HERE, "..", "..", "config", "nero", "expected_modules.yaml")
+ROIS0 = "/perception/object_recognition/detection/rois0"
+CP_OUT = "/perception/object_recognition/detection/centerpoint/objects"
+
+
+def test_camera0_detector_without_its_gpu_is_started_again_by_itself():
+    """12-22 19:21, 12-23 12:48 and 13:51, 12-24 16:13: camera0's YOLOX ends by itself at start ("GPU 0 does not
+    exist"). A started process counts as up, so READY's time was set without it and no reload was allowed any more.
+    Its output has a publisher only once it has the GPU: with the car's own topic list the start is not over before."""
+    topics = [t for t in Expected.load(CAR_LIST).topics if t["name"] in (ROIS0, CP_OUT)]
+    assert len(topics) == 2
+    for quits, last_up in ((74, 119), (125, 119)):          # before / after the last module is up
+        d = tempfile.mkdtemp()
+        log = os.path.join(d, "launch.log")
+        open(log, "w").close()
+        ck = Clock(T0)
+        c = WatchCore(expected(topics=topics), log, t_launch=T0, own_pid=1, state_dir=os.path.join(d, "s"), clock=ck,
+                      capture=False, auto_reload=True)
+        lines = sorted([(float(x.split()[0]) - T0, x) for x in
+                        START + LOADS + [finished(quits, "autoware_tensorrt_yolox_node_exe-60", 103)]])
+        asked, s = [], None
+        for dt in range(1, 160):
+            ck.t = T0 + dt
+            with open(log, "a") as f:
+                while lines and lines[0][0] <= dt:
+                    f.write(lines.pop(0)[1] + "\n")
+                if asked and dt == asked[0] + 1:            # launch gives the new process a new number, as on the car
+                    f.write(L(dt, RESPAWNING) + "\n" + started(dt, "autoware_tensorrt_yolox_node_exe-86", 200) + "\n")
+            has_gpu = bool(asked) and dt >= asked[0] + 3
+            c.graph({CP, OGM, BPP} if dt >= last_up else {BPP}, {CP_OUT: int(dt >= last_up), ROIS0: int(has_gpu)})
+            s = c.step()
+            cmd = c.next_reload()
+            if cmd:
+                assert cmd["module"] == "autoware_tensorrt_yolox_node_exe-60"
+                asked.append(dt)
+                c.reload_result({"id": cmd["id"], "state": "ok"})
+            assert s["phase"] != "READY" or has_gpu         # never READY without the detector
+        assert len(asked) == 1 and asked[0] <= max(quits, last_up) + 4, (quits, asked)
+        assert s["phase"] == "READY" and s["engage_ok"] and not s["failures"], (quits, s["why"])
+
+
+def test_a_start_with_the_cameras_off_still_gets_ready():
+    """The detector's publisher is there without a picture: no camera must not hold the start."""
+    topics = [t for t in Expected.load(CAR_LIST).topics if t["name"] in (ROIS0, CP_OUT)]
+    d = tempfile.mkdtemp()
+    log = os.path.join(d, "launch.log")
+    with open(log, "w") as f:
+        f.write("\n".join(START + LOADS) + "\n")
+    ck = Clock(T0 + 120)
+    c = WatchCore(expected(topics=topics), log, t_launch=T0, own_pid=1, state_dir=os.path.join(d, "s"), clock=ck,
+                  capture=False, auto_reload=True)
+    c.graph({CP, OGM, BPP}, {CP_OUT: 1, ROIS0: 1})
+    assert c.step()["phase"] == "READY" and c.next_reload() is None
