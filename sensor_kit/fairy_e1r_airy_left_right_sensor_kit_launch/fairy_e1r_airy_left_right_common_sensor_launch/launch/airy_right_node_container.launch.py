@@ -121,6 +121,9 @@ def _airy_dust_params(value):
 # < 2.2 m behind, its intensity is <= 20 (the dots: 4-18; real things behind the robot: 26-235), at most 8 returns are on those beams
 # in the frame and nothing else is within 0.3 m of it; a real object there is kept whole (the numbers: HandleParams in
 # near_weak_return_filter.hpp). Unset: this container is exactly the car's. Re-check it when the handle, the door or this lidar is moved.
+# With it the robot's own rear right edge (RearEdgeParams there): the one beam that grazes it returns a lone dot 0-0.3 m behind the
+# robot, and the parking planner stopped for it (2026-12-23 18:26 and 19:42). Only under NERO_AIRY_HANDLE_PARK_ONLY: without that gate
+# the filter refuses it and says so.
 def _near_filter_params(airy_dust):
     """The near weak return filter's parameters on this Airy (dust follower and / or handle mask), or None = not loaded."""
     if os.environ.get("NERO_AIRY_HANDLE_MASK", "").strip().lower() not in ("1", "true", "on"):
@@ -128,7 +131,7 @@ def _near_filter_params(airy_dust):
     # without the dust follower the component's first stage (the E1R's weak isolated returns) stays off here as well
     base = airy_dust or {"max_distance": 0.0, "max_intensity": 3, "neighbor_radius_ratio": 0.07, "max_neighbors": 10}
     print("[airy_right_node_container] NERO_AIRY_HANDLE_MASK: the door handle's dots are dropped")
-    return {**base, "handle.enabled": True, **_handle_park_only_params()}
+    return {**base, "handle.enabled": True, "handle.rear_edge": True, **_handle_park_only_params()}
 
 
 # [nero izpark-17 2026-12-21 HANDLEPARK] Ahmed 12-20: "can the filter be applied only during parking and it lifts off when not in
