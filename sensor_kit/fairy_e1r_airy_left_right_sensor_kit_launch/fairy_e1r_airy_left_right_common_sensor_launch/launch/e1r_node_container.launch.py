@@ -190,6 +190,8 @@ def launch_setup(context, *args, **kwargs):
 
     # Cloudini 1 mm compression of the motion-corrected crop-box output, recorded instead of the
     # raw cloud (~6x smaller bags). Relative topics, so it lands next to pointcloud_before_sync.
+    # Its input is the cloud BEFORE the near-return / dust filter (2026-12-27): recordings hold what the lidar
+    # measured, so filters can be tested on them. Recordings from before that hold the filtered cloud.
     if IfCondition(LaunchConfiguration("enable_cloudini")).evaluate(context):
         nodes.append(
             ComposableNode(
@@ -198,7 +200,7 @@ def launch_setup(context, *args, **kwargs):
                 name="cloudini_before_sync",
                 parameters=[
                     {
-                        "topic_input": "pointcloud_before_sync",
+                        "topic_input": dc_output,
                         "topic_output": "pointcloud_before_sync/cloudini",
                         "compressing": True,
                         "resolution": float(LaunchConfiguration("cloudini_resolution").perform(context)),
