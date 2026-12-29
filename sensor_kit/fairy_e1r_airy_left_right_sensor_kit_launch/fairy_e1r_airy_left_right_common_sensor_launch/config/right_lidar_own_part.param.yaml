@@ -3,10 +3,13 @@
 # These points stay in the cloud and get the return type 255 (own vehicle). Only the map of the parking moves (autoware_costmap_generator) leaves them out (Ahmed, 29 Dec 2026: "only while parking/puling in
 # and out not while driving"); the emergency brake, the tracker and the recording keep them, always.
 # Numbers from 2,246 recorded sweeps of 23 to 29 Dec, in the lidar's own fields, before the motion correction.
+# Nothing else takes this edge out. The first distance without a mark, 1.16 m, lies 0.197 m high, 3 mm below what the ground filter lets
+# through; the motion correction of a moving robot can lift a point by up to 4 mm. The two never met in 7,000 recorded sweeps. If they
+# do, the parking planner stops once for the edge.
 # If this lidar is moved, turned or changed, or gets a new NERO_AIRY_AZ_TRIM table, this part points somewhere else: count again. Any recording of this lidar's cloud will do.
 /**:
   ros__parameters:
     own_part:
       channel: [8, 8]
-      azimuth: [4.1932, 4.2077]   # [rad] the driver writes -2.0900 to -2.0755: the one firing at -2.079. Below it the body is in the way; the next one (-2.072) never returned the edge nearer than 1.23 m and is not marked
+      azimuth: [4.1932, 4.2077]   # [rad] the driver writes -2.0900 to -2.0755: the one firing at -2.079. Below it the body is in the way; the next one (-2.072) never returned anything there nearer than 1.20 m, at most 0.186 m high, and is not marked
       distance: [1.04, 1.1575]    # [m] the edge's nearest return 1.055; at 1.155 this beam is 0.2 m high, what is lower the ground filter takes. Farther points are not marked. The lidar counts in steps of 5 mm, so the limit lies between two of them
