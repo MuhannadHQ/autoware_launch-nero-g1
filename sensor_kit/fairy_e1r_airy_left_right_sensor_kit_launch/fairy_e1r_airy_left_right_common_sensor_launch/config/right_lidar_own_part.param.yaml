@@ -1,0 +1,12 @@
+# The robot's own rear right edge. One firing of the right lidar grazes it and returns the edge itself or a blend of edge and road: a dot from 5 cm inside the robot's outline on. One such dot is a full stop
+# for the parking planner (28 Dec 2026: 18 of the 25 stops on the way out of the spot), and it comes and goes with the 0.1 m cell it falls into.
+# These points stay in the cloud and get the return type 255 (own vehicle). Only the map of the parking moves (autoware_costmap_generator) leaves them out (Ahmed, 29 Dec 2026: "only while parking/puling in
+# and out not while driving"); the emergency brake, the tracker and the recording keep them, always.
+# Numbers from 2,246 recorded sweeps of 23 to 29 Dec, in the lidar's own fields, before the motion correction.
+# If this lidar is moved, turned or changed, or gets a new NERO_AIRY_AZ_TRIM table, this part points somewhere else: count again. Any recording of this lidar's cloud will do.
+/**:
+  ros__parameters:
+    own_part:
+      channel: [8, 8]
+      azimuth: [4.1932, 4.2077]   # [rad] the driver writes -2.0900 to -2.0755: the one firing at -2.079. Below it the body is in the way; the next one (-2.072) never returned the edge nearer than 1.23 m and is not marked
+      distance: [1.04, 1.1575]    # [m] the edge's nearest return 1.055; at 1.155 this beam is 0.2 m high, what is lower the ground filter takes. Farther points are not marked. The lidar counts in steps of 5 mm, so the limit lies between two of them

@@ -23,6 +23,8 @@ from launch_ros.descriptions import ComposableNode
 def launch_setup(context, *args, **kwargs):
     pkg_dir = get_package_share_directory("fairy_e1r_airy_left_right_common_sensor_launch")
     cropbox_param_file = os.path.join(pkg_dir, "config", "crop_box_filter_self.param.yaml")
+    # what this lidar sees of the robot outside that box: the antenna behind it (this lidar only)
+    own_part_param_file = os.path.join(pkg_dir, "config", "top_lidar_own_part.param.yaml")
     dc_param_file = os.path.join(pkg_dir, "config", "distortion_corrector_node.param.yaml")
     # [nero 2026-11-05 jolt] NERO_LIDAR_MOTION_3D=1: correct each sweep in 3D with the IMU's roll / pitch / yaw rate
     # (upstream DistortionCorrector3D: use_3d_distortion_correction). Unset / any other value: the param file as is.
@@ -79,7 +81,7 @@ def launch_setup(context, *args, **kwargs):
             ("input", "fairy_points"),
             ("output", "self_cropped/pointcloud"),
         ],
-        parameters=[cropbox_param_file, frame_overrides],
+        parameters=[cropbox_param_file, own_part_param_file, frame_overrides],
         extra_arguments=[{"use_intra_process_comms": True}],
     )
 

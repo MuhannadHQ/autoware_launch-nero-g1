@@ -1,0 +1,12 @@
+# The antenna on the roof, right behind the top lidar. A beam that grazes it now and then reports a dot in free air 0.2 to 0.4 m behind the robot; one such dot is a full stop for the parking
+# planner (28 Dec 2026, 16:12: 4 stops). Ahmed, 29 Dec 2026: "for now learn to filter it out", and "only while parking/puling in and out not while driving".
+# So these points stay in the cloud and get the return type 255 (own vehicle). Only the map of the parking moves (autoware_costmap_generator) leaves them out; the emergency brake, the tracker and the
+# recording keep them, always.
+# UNTIL THE ANTENNA IS MOVED: then this file goes, or the numbers are counted again (also after the lidar is turned, moved or changed). Any recording of this lidar's cloud will do.
+# Numbers from 1,288 recorded sweeps of 28 and 29 Dec, in the lidar's own fields, before the motion correction:
+/**:
+  ros__parameters:
+    own_part:
+      channel: [0, 15]            # the beams with a shadow behind the lidar; beam 16 and up see past the antenna's top
+      azimuth: [3.1045, 3.156]    # [rad] the antenna's shadow (the driver writes -pi to pi: 3.156 arrives as -3.127). The outermost, hardly grazed firing on the left (3.158) is not marked: no false dot was ever seen there
+      distance: [0.90, 1.25]      # [m] the 12 dots lay at 0.955 to 1.180; plus 0.055 (the spread of one beam while the robot stood) on each side. Nearer and farther points are not marked
