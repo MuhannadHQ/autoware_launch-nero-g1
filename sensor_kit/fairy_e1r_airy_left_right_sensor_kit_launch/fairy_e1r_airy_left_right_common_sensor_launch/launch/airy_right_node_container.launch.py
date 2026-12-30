@@ -115,48 +115,10 @@ def _airy_dust_params(value):
         return None
 
 
-# [nero 2026-12-17 HANDLEDOTS, izpark-16 2026-12-20] The right door's handle clips this Airy's rearward beams: 1-6 lone dots a frame
-# 0.1-2.2 m behind the rear bumper, in free air, and the parking planner takes each for an obstacle (no self-park 12-14 18:55, 12-16
-# 12:38 / 21:14). NERO_AIRY_HANDLE_MASK=1: the near weak return filter drops a return only when its beam passes the handle, it is
-# < 2.2 m behind, its intensity is <= 20 (the dots: 4-18; real things behind the robot: 26-235), at most 8 returns are on those beams
-# in the frame and nothing else is within 0.3 m of it; a real object there is kept whole (the numbers: HandleParams in
-# near_weak_return_filter.hpp). Unset: this container is exactly the car's. Re-check it when the handle, the door or this lidar is moved.
-# The robot's own rear right edge is not this filter's: the cut-out step marks it (right_lidar_own_part.param.yaml).
-def _near_filter_params(airy_dust):
-    """The near weak return filter's parameters on this Airy (dust follower and / or handle mask), or None = not loaded."""
-    if os.environ.get("NERO_AIRY_HANDLE_MASK", "").strip().lower() not in ("1", "true", "on"):
-        return airy_dust
-    # without the dust follower the component's first stage (the E1R's weak isolated returns) stays off here as well
-    base = airy_dust or {"max_distance": 0.0, "max_intensity": 3, "neighbor_radius_ratio": 0.07, "max_neighbors": 10}
-    print("[airy_right_node_container] NERO_AIRY_HANDLE_MASK: the door handle's dots are dropped")
-    return {**base, "handle.enabled": True, **_handle_park_only_params()}
-
-
-# [nero izpark-17 2026-12-21 HANDLEPARK] Ahmed 12-20: "can the filter be applied only during parking and it lifts off when not in
-# parking because im concerned it will effect lane changing". NERO_AIRY_HANDLE_PARK_ONLY=1 (with NERO_AIRY_HANDLE_MASK=1): the handle
-# stage acts only while the robot parks into a registered spot (Autoware's Parking scenario with the parking hazard lights on and the
-# goal within 20 m, or the last metre into the stop past the spot at <= 1.0 m/s); everywhere else (lane driving, lane changes,
-# pull-out, turns, stops, parked) this Airy's cloud passes exactly as without the stage; a missing or stale input = off. It reads the
-# parking hazard lights, so it needs NERO_PARK_HAZARD (without it the stage never opens). Unset: the stage on every frame (izpark-16).
-def _handle_park_only_params():
-    if os.environ.get("NERO_AIRY_HANDLE_PARK_ONLY", "").strip().lower() not in ("1", "true", "on"):
-        return {}
-    hazard = os.environ.get("NERO_PARK_HAZARD", "").strip()
-    try:
-        hazard_on = float(hazard.split(",")[0]) > 0.0
-    except ValueError:
-        hazard_on = False
-    if not hazard_on:
-        print("[airy_right_node_container] WARNING NERO_AIRY_HANDLE_PARK_ONLY needs NERO_PARK_HAZARD (the parking hazard lights): "
-              "without it the handle stage never opens")
-    print("[airy_right_node_container] NERO_AIRY_HANDLE_PARK_ONLY: the handle stage only while parking into a spot")
-    return {"handle.parking_only": True}
-
-
 def launch_setup(context, *args, **kwargs):
     pkg_dir = get_package_share_directory("fairy_e1r_airy_left_right_common_sensor_launch")
     cropbox_param_file = os.path.join(pkg_dir, "config", _airy_crop_file("right"))
-    # what this lidar sees of the robot outside that box: its rear right edge (this lidar only)
+    # what this lidar sees of the robot outside that box: its rear right edge and its door handle (this lidar only)
     own_part_param_file = os.path.join(pkg_dir, "config", "right_lidar_own_part.param.yaml")
     dc_param_file = os.path.join(pkg_dir, "config", "distortion_corrector_node.param.yaml")
     # [nero 2026-11-05 jolt] NERO_LIDAR_MOTION_3D=1: correct each sweep in 3D with the IMU's roll / pitch / yaw rate
@@ -250,8 +212,8 @@ def launch_setup(context, *args, **kwargs):
 
     # [nero 2026-11-06 AEBD2] NERO_AIRY_NEAR_DUST: the dust follower between the distortion corrector and pointcloud_before_sync
     # (the corrector is re-declared with the follower's input as its output; its parameters as declared above)
-    near_filter = _near_filter_params(_airy_dust_params(os.environ.get("NERO_AIRY_NEAR_DUST", "")))
-    if near_filter:
+    airy_dust = _airy_dust_params(os.environ.get("NERO_AIRY_NEAR_DUST", ""))
+    if airy_dust:
         nodes[2] = ComposableNode(
             package="autoware_pointcloud_preprocessor",
             plugin="autoware::pointcloud_preprocessor::DistortionCorrectorComponent",
@@ -277,7 +239,7 @@ def launch_setup(context, *args, **kwargs):
                     ("output", "pointcloud_before_sync"),
                     ("dust_gate_in", _DUST_GATE_TOPIC),
                 ],
-                parameters=[near_filter],
+                parameters=[airy_dust],
                 extra_arguments=[{"use_intra_process_comms": use_ipc}],
             )
         )
@@ -296,7 +258,7 @@ def launch_setup(context, *args, **kwargs):
                 namespace=node_ns,
                 parameters=[
                     {
-                        "topic_input": "near_dust_filter/input" if near_filter else "pointcloud_before_sync",
+                        "topic_input": "near_dust_filter/input" if airy_dust else "pointcloud_before_sync",
                         "topic_output": "pointcloud_before_sync/cloudini",
                         "compressing": True,
                         "resolution": float(LaunchConfiguration("cloudini_resolution").perform(context)),
