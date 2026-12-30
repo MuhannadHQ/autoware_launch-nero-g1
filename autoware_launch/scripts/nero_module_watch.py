@@ -8,6 +8,10 @@ Inputs: launch.log (loads, failed loads, process starts / deaths / respawns), th
 nodes present; each start topic has a publisher), the expected topics (raw subscriptions: arrival times only, no
 deserialisation), the operation mode and the speed (for the panel's one automatic restart).
 
+The expected topics and the speed come about 250 times a second, and the check looks at them five times a second. So
+no message wakes this process: each check first takes what has arrived since the last one (TakenAtTheCheck). A wake-up
+costs about 1 ms here, because rclpy builds its whole wait set again for each.
+
 Outputs: /nero/module_watch/status (std_msgs/String, JSON, transient local) on every change and every second;
 ~/.local/state/nero-module-watch/status.json (the panel reads it); events.jsonl and captures/ (launch lines, kernel
 log, GPU processes, the nvgpu channel table) for every failure.
@@ -27,15 +31,47 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 import rclpy  # noqa: E402
+from rclpy.callback_groups import CallbackGroup  # noqa: E402
 from rclpy.node import Node  # noqa: E402
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data  # noqa: E402
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy  # noqa: E402
 from std_msgs.msg import String  # noqa: E402
 
 from launch_restarter import CMD_TOPIC, RESULT_TOPIC  # noqa: E402
 from modcheck import Expected  # noqa: E402
 from watch_core import WatchCore, find_launch_log  # noqa: E402
 
+HELD = 20                    # messages kept between two checks where the rate counts: 2 s of a 10 Hz output
 OP_MODE_NAMES = {0: "UNKNOWN", 1: "STOP", 2: "AUTONOMOUS", 3: "LOCAL", 4: "REMOTE"}
+
+
+class TakenAtTheCheck(CallbackGroup):
+    """Subscriptions the executor neither waits for nor runs: on_timer takes their messages itself (take_waiting)."""
+
+    def can_execute(self, _entity):
+        return False
+
+    def beginning_execution(self, _entity):
+        return False
+
+    def ending_execution(self, _entity):
+        pass
+
+
+def held(depth: int) -> QoSProfile:
+    """qos_profile_sensor_data (it fits every publisher) with another depth."""
+    return QoSProfile(depth=depth, durability=DurabilityPolicy.VOLATILE, reliability=ReliabilityPolicy.BEST_EFFORT)
+
+
+def take_waiting(sub, depth: int) -> list:
+    """The messages that wait in a subscription, oldest first: at most its depth, so a fast publisher cannot hold us."""
+    out = []
+    while len(out) < depth:
+        with sub.handle:
+            got = sub.handle.take_message(sub.msg_type, sub.raw)
+        if got is None:
+            break
+        out.append(got[0])
+    return out
 
 
 class ModuleWatch(Node):
@@ -57,7 +93,9 @@ class ModuleWatch(Node):
         self.create_subscription(String, RESULT_TOPIC, self.on_result, 10)
         self._last_key = None
         self._n = 0
-        self._topic_subs = []
+        self._at_check = TakenAtTheCheck()
+        self._topic_subs = []            # (topic, subscription, depth)
+        self._speed_sub = None
         self.create_timer(self.period, self._timer_guarded)
         self._vehicle_subs()
 
@@ -80,11 +118,21 @@ class ModuleWatch(Node):
             self.get_logger().warning("autoware_adapi_v1_msgs missing: no operation mode (no automatic restart)")
         try:
             from autoware_vehicle_msgs.msg import VelocityReport
-            self.create_subscription(
-                VelocityReport, "/vehicle/status/velocity_status",
-                lambda m: self.core and self.core.set_vehicle(speed=float(m.longitudinal_velocity)), qos_profile_sensor_data)
+            self._speed_sub = self.create_subscription(VelocityReport, "/vehicle/status/velocity_status", self._not_called,
+                                                       held(1), callback_group=self._at_check)
         except ImportError:
             self.get_logger().warning("autoware_vehicle_msgs missing: no speed (no automatic restart)")
+
+    def _not_called(self, _msg):
+        """rclpy wants a callback; TakenAtTheCheck never lets it run."""
+
+    def _take_messages(self):
+        for name, sub, depth in self._topic_subs:
+            for _msg in take_waiting(sub, depth):
+                self.core.topic_arrived(name)
+        if self._speed_sub is not None:
+            for m in take_waiting(self._speed_sub, 1):
+                self.core.set_vehicle(speed=float(m.longitudinal_velocity))
 
     def _topic_watch(self):
         """Raw subscriptions (no deserialisation) to each expected topic, typed from the graph once it shows."""
@@ -99,9 +147,10 @@ class ModuleWatch(Node):
                 cls = get_message(types[name][0])
             except (AttributeError, ModuleNotFoundError, ValueError):
                 continue
-            sub = self.create_subscription(cls, name, lambda _m, n=name: self.core.topic_arrived(n),
-                                           qos_profile_sensor_data, raw=True)
-            self._topic_subs.append((name, sub))
+            depth = HELD if tp.get("min_hz") else 1      # without a rate to count, the newest one says it all
+            sub = self.create_subscription(cls, name, self._not_called, held(depth), raw=True,
+                                           callback_group=self._at_check)
+            self._topic_subs.append((name, sub, depth))
 
     def _timer_guarded(self):
         """One bad cycle must not end the check: a dead watcher blocks every new Auto engage."""
@@ -123,6 +172,7 @@ class ModuleWatch(Node):
             self.get_logger().info(f"watching {path}: {len(self.x.nodes)} nodes, "
                                    f"{sum(self.x.procs.values())} processes, {len(self.x.topics)} topics")
         self._n += 1
+        self._take_messages()
         if self._n % max(1, int(1.0 / self.period)) == 0:       # the graph once a second
             names = {(ns.rstrip("/") + "/" + n) if ns != "/" else "/" + n
                      for n, ns in self.get_node_names_and_namespaces()}
