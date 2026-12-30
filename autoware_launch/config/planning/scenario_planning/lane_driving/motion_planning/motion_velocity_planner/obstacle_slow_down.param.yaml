@@ -62,7 +62,8 @@
               min_lat_margin: 0.5
               max_lat_margin: 1.0
               min_ego_velocity: 0.6
-              max_ego_velocity: 4.17
+              max_ego_velocity: 0.8  # [nero 2026-12-31] was 4.17: who stands beside our way is passed at 0.6 m/s (0.5 m beside us) to 0.8 m/s (from 1.0 m on). Somebody who stepped out 2.5 m before us was touched in 3 of 3 simulator drives at 1.9 m/s, in 0 of 3 at 0.8
+              reach: 1.5  # [m] [nero 2026-12-31] beside us, for this row only (begins under 1.4 m, ends over 1.6 m); every other row has obstacle_filtering.max_lat_margin. Needs universe "how far beside our way a thing sets a limit belongs to its class"; without it this line is not read and the reach stays 1.1 m
           bicycle:  # [nero 2026-11-24 sidegap] as pedestrian
             moving:
               min_lat_margin: 0.5
