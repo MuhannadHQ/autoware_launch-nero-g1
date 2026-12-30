@@ -1,4 +1,5 @@
-# The robot's own rear right edge. One firing of the right lidar grazes it and returns the edge itself or a blend of edge and road: a dot from 5 cm inside the robot's outline on. One such dot is a full stop
+# Two parts of the robot in the right lidar's view, each with its reasons: its own rear right edge (own_part) and the right door's handle (grazed_part, below).
+# The edge. One firing of the right lidar grazes it and returns the edge itself or a blend of edge and road: a dot from 5 cm inside the robot's outline on. One such dot is a full stop
 # for the parking planner (28 Dec 2026: 18 of the 25 stops on the way out of the spot), and it comes and goes with the 0.1 m cell it falls into.
 # These points stay in the cloud and get the return type 255 (own vehicle). Only the map of the parking moves (autoware_costmap_generator) leaves them out (Ahmed, 29 Dec 2026: "only while parking/puling in
 # and out not while driving"); the emergency brake, the tracker and the recording keep them, always.
@@ -13,3 +14,18 @@
       channel: [8, 8]
       azimuth: [4.1932, 4.2077]   # [rad] the driver writes -2.0900 to -2.0755: the one firing at -2.079. Below it the body is in the way; the next one (-2.072) never returned anything there nearer than 1.20 m, at most 0.186 m high, and is not marked
       distance: [1.04, 1.1575]    # [m] the edge's nearest return 1.055; at 1.155 this beam is 0.2 m high, what is lower the ground filter takes. Farther points are not marked. The lidar counts in steps of 5 mm, so the limit lies between two of them
+    # The right door's handle. It hides beams 0 and 1 behind it from azimuth -1.77 to -1.40; the beams beside them graze it and return a weak mix of the handle and what is behind it: a dot in free air 9 cm to 5 m
+    # behind the robot, also uphill and at a customer. 39 of the 40 stops on the way out of the spot on 30 Dec 2026, 14:41, followed such a dot. Its distance says nothing, so it is told by its beams and by standing alone.
+    # Numbers from about 4,000 recorded sweeps with clean lidar windows (23 Dec evening, 24, 28 and 30 Dec): 1,017 such dots. The rule before this one (near_weak_return_filter, handle.*, 7 beams, only while parking into a registered spot) named 1,004 of them.
+    # What it named besides, up to 7 m: 5 on beams 1 to 3 (4 of them 1.9 to 2.1 m high) and 36 on beams 4 to 8, pieces of things 3.6 to 6 m behind; on a drive in the lane pieces of the car that followed.
+    # All numbers of this rule stand here and nowhere else.
+    grazed_part:
+      channel: [1, 3]             # the beams on the handle's edge. As narrow as that: a thing that reaches beam 4 is never taken for the handle
+      azimuth: [4.5332, 4.8832]   # [rad] the handle from bottom to top (the driver writes -1.750 to -1.400); the dots lay at -1.732 to -1.403
+      distance: [0.95, 7.0]       # [m] the nearest dot 0.985. 7 m from the lidar is 6 m behind the rear end: farther points are no matter for a parking move
+      max_intensity: 20           # the dots: 3 to 13, seldom up to 16
+      min_height: 0.35            # [m] lower points may stand on the ground and have too few beams on them to be told by their number
+      max_points: 8               # one group; the dots come in groups of 1 to 5
+      neighbor_distance: 0.3      # [m] what is no farther from a dot than this belongs to it: a real thing within 0.3 m keeps the dot an obstacle
+      shadow_channels: 4          # what is as far away on the other side of the hidden piece belongs to it too: up to this many beams beside it
+      shadow_azimuth: 0.353       # [rad] and this far above or below it, the height of the handle
