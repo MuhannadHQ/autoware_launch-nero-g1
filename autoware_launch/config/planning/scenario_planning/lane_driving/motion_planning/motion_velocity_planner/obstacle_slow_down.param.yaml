@@ -19,6 +19,7 @@
             - "truck"  # [nero 2026-11-15 parkedcars]
             - "pedestrian"  # [nero 2026-11-24 sidegap] used only with NERO_OSD_TYPE_PARAMS=1 (without it every type gets "default")
             - "bicycle"     # [nero 2026-11-24 sidegap] used only with NERO_OSD_TYPE_PARAMS=1
+            - "unknown"  # [nero 2026-12-31] things without a name; used only with NERO_OSD_TYPE_PARAMS=1
           default:
             moving:
               min_lat_margin: 0.2
@@ -75,13 +76,25 @@
               max_lat_margin: 1.0
               min_ego_velocity: 0.6
               max_ego_velocity: 4.17
+          unknown:  # [nero 2026-12-31] a thing without a name that stands (a wall, a block, a bush, or a person not known yet) within the common reach, about 1.0 m beside us, is passed at 0.8 m/s
+            moving:  # its speed is not to be trusted: no slow-down, as before
+              min_lat_margin: 0.5
+              max_lat_margin: 1.0
+              min_ego_velocity: 0.8
+              max_ego_velocity: 0.8
+              reach: 0.0
+            static:
+              min_lat_margin: 0.5
+              max_lat_margin: 1.0
+              min_ego_velocity: 0.8
+              max_ego_velocity: 0.8
 
         moving_object_speed_threshold: 0.5 # [m/s] how fast the object needs to move to be considered as "moving"
         moving_object_hysteresis_range: 0.1 # [m/s] hysteresis range used to prevent chattering when obstacle moves close to moving_object_speed_threshold
 
       obstacle_filtering:
         object_type:
-          unknown: false
+          unknown: true  # [nero 2026-12-31] was false (Autoware's own value); its row says how fast
           car: true
           truck: true
           bus: true
