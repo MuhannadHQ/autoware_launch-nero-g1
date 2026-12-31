@@ -76,7 +76,7 @@
               max_lat_margin: 1.0
               min_ego_velocity: 0.6
               max_ego_velocity: 4.17
-          unknown:  # [nero 2026-12-31] a thing without a name that stands (a wall, a block, a bush, or a person not known yet) within the common reach, about 1.0 m beside us, is passed at 0.8 m/s
+          unknown:  # [nero 2026-12-31] a thing without a name that stands (a wall, a block, a bush, or a person not known yet): the nearer, the slower: 1.0 m/s up to 0.6 m beside us, rising to 4.17 m/s at 0.9 m. One speed for all of it up to 1.0 m made the robot crawl past every post: under 1 m/s for 394 s in six drives past the walls
             moving:  # its speed is not to be trusted: no slow-down, as before
               min_lat_margin: 0.5
               max_lat_margin: 1.0
@@ -84,10 +84,10 @@
               max_ego_velocity: 0.8
               reach: 0.0
             static:
-              min_lat_margin: 0.5
-              max_lat_margin: 1.0
-              min_ego_velocity: 0.8
-              max_ego_velocity: 0.8
+              min_lat_margin: 0.6
+              max_lat_margin: 0.9
+              min_ego_velocity: 1.0
+              max_ego_velocity: 4.17
 
         moving_object_speed_threshold: 0.5 # [m/s] how fast the object needs to move to be considered as "moving"
         moving_object_hysteresis_range: 0.1 # [m/s] hysteresis range used to prevent chattering when obstacle moves close to moving_object_speed_threshold
