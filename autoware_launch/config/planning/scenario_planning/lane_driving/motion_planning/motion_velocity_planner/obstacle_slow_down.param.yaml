@@ -19,7 +19,6 @@
             - "truck"  # [nero 2026-11-15 parkedcars]
             - "pedestrian"  # [nero 2026-11-24 sidegap] used only with NERO_OSD_TYPE_PARAMS=1 (without it every type gets "default")
             - "bicycle"     # [nero 2026-11-24 sidegap] used only with NERO_OSD_TYPE_PARAMS=1
-            - "unknown"  # [nero 2026-12-31] things without a name; used only with NERO_OSD_TYPE_PARAMS=1
           default:
             moving:
               min_lat_margin: 0.2
@@ -53,12 +52,18 @@
               max_lat_margin: 0.5
               min_ego_velocity: 1.0
               max_ego_velocity: 4.17
-          pedestrian:  # [nero 2026-11-24 sidegap, PEDPASS-1122] a person who walks within 0.5 m of the robot's band: 0.6 m/s (2.2 km/h); 2.78 m/s from 1.0 m. Who stands: who_may_step_out below. Read with NERO_OSD_PERSON.
+          pedestrian:  # [nero 2026-11-24 sidegap, PEDPASS-1122] a person within 0.5 m of the robot's band: 0.6 m/s (2.2 km/h); 2.78 m/s (moving) / 4.17 (standing) from 1.0 m. Read with NERO_OSD_PERSON.
             moving:
               min_lat_margin: 0.5
               max_lat_margin: 1.0
               min_ego_velocity: 0.6
               max_ego_velocity: 2.78
+            static:
+              min_lat_margin: 0.5
+              max_lat_margin: 1.0
+              min_ego_velocity: 0.6
+              max_ego_velocity: 0.8  # [nero 2026-12-31] was 4.17: who stands beside our way is passed at 0.6 m/s (0.5 m beside us) to 0.8 m/s (from 1.0 m on). Somebody who stepped out 2.5 m before us was touched in 3 of 3 simulator drives at 1.9 m/s, in 0 of 3 at 0.8
+              reach: 1.5  # [m] [nero 2026-12-31] beside us, for this row only (begins under 1.4 m, ends over 1.6 m); every other row has obstacle_filtering.max_lat_margin. Needs universe "how far beside our way a thing sets a limit belongs to its class"; without it this line is not read and the reach stays 1.1 m
           bicycle:  # [nero 2026-11-24 sidegap] as pedestrian
             moving:
               min_lat_margin: 0.5
@@ -70,37 +75,13 @@
               max_lat_margin: 1.0
               min_ego_velocity: 0.6
               max_ego_velocity: 4.17
-          unknown:  # [nero 2026-12-31] a thing without a name that stands (a wall, a block, a bush, or a person not known yet): the nearer, the slower: 1.0 m/s up to 0.6 m beside us, rising to 4.17 m/s at 0.9 m. One speed for all of it up to 1.0 m made the robot crawl past every post: under 1 m/s for 394 s in six drives past the walls
-            moving:  # its speed is not to be trusted: no slow-down, as before
-              min_lat_margin: 0.5
-              max_lat_margin: 1.0
-              min_ego_velocity: 0.8
-              max_ego_velocity: 0.8
-              reach: 0.0
-            static:
-              min_lat_margin: 0.6
-              max_lat_margin: 0.9
-              min_ego_velocity: 1.0
-              max_ego_velocity: 4.17
-
-        # [nero 2027-01-01] a person who stands beside our way (in place of a row "pedestrian.static"): they may set off at any moment, and we are down to
-        # speed_beside_us when they get to us. Right beside us that is the speed itself; farther aside it rises by itself: 2.5 m 0.8 m/s, 3.2 m 1.8 m/s, 4 m 3.9 m/s
-        who_may_step_out:
-          walking_speed: 1.2         # [m/s] theirs, an ordinary walk. Not the fastest: a real person set off at 1.6 m/s (30 Nov 2026); who is faster than this meets us faster than speed_beside_us, most of all from 3 m and more beside us
-          time_until_braking: 1.65   # [s] 1.40 from their first step to the stop that is asked for (middle of 14 simulator drives with the live network, 1.07 to 1.66) + 0.25 until the brake acts
-          speed_beside_us: 0.6       # [m/s] as it was within 0.5 m of a person
-          soft_deceleration: 0.52    # [m/ss] how the chassis begins to brake for a stop, measured
-          soft_time: 0.5             # [s]
-          jerk: 5.0                  # [m/sss]
-          full_deceleration: 3.2     # [m/ss]
-          fastest: 5.56              # [m/s] max_vel of common.param.yaml
 
         moving_object_speed_threshold: 0.5 # [m/s] how fast the object needs to move to be considered as "moving"
         moving_object_hysteresis_range: 0.1 # [m/s] hysteresis range used to prevent chattering when obstacle moves close to moving_object_speed_threshold
 
       obstacle_filtering:
         object_type:
-          unknown: true  # [nero 2026-12-31] was false (Autoware's own value); its row says how fast
+          unknown: false
           car: true
           truck: true
           bus: true
